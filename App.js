@@ -13,6 +13,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  StyleSheet,
   Animated,
   Easing,
 } from 'react-native';
@@ -21,688 +22,332 @@ import {
   Feather,
   MaterialCommunityIcons,
 } from '@expo/vector-icons';
-import tw from 'twrnc';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
+// ─── Color Palette ─────────────────────────────────────────────────────────
+const C = {
+  bg: '#F6F5F5',
+  purple: '#7203FF',
+  purpleLight: '#E5E0F2',
+  dark: '#2D0C57',
+  green: '#0BCE83',
+  muted: '#9586A8',
+  border: '#D9D0E3',
+  white: '#FFFFFF',
+  red: '#FF4D6D',
+  splashPurple: '#A259FF',
+};
+
 // Master Product Catalog
 const PRODUCT_CATALOG = [
-  { 
-    id: 'lettuce', 
-    category: 'vegetables', 
-    name: 'Boston Lettuce', 
-    price: '1.10', 
-    unit: 'piece', 
-    approx: '~ 150 gr / piece', 
-    origin: 'Spain', 
-    img: require('./assets/boston_lettuce.png'), 
-    desc: 'Lettuce is an annual plant of the daisy family, Asteraceae. It is most often grown as a leaf vegetable, but sometimes for its stem and seeds. Lettuce is most often used for salads, although it is also seen in other kinds of food, such as soups, sandwiches and wraps; it can also be grilled.' 
-  },
-  { 
-    id: 'cauliflower', 
-    category: 'vegetables', 
-    name: 'Purple Cauliflower', 
-    price: '1.85', 
-    unit: 'kg', 
-    approx: '~ 1 kg / piece', 
-    origin: 'France', 
-    img: require('./assets/purple_cauliflower.png'), 
-    desc: 'Purple cauliflower is a stunning colorful variety of cauliflower that tastes similar to white cauliflower but with a sweeter and nuttier flavor. It gets its vibrant purple color from anthocyanins, which are powerful antioxidants.' 
-  },
-  { 
-    id: 'cabbage', 
-    category: 'vegetables', 
-    name: 'Savoy Cabbage', 
-    price: '1.45', 
-    unit: 'piece', 
-    approx: '~ 800 gr / piece', 
-    origin: 'Italy', 
-    img: require('./assets/savoy_cabbage.png'), 
-    desc: 'Savoy cabbage is a variety of the plant species Brassica oleracea. Savoy cabbage is round and has crinkled, emerald-green leaves. The leaves are tender and have a mild, sweet flavor, making them ideal for cooking or stuffing.' 
-  },
-  { 
-    id: 'orange', 
-    category: 'fruits', 
-    name: 'Fresh Oranges', 
-    price: '2.20', 
-    unit: 'kg', 
-    approx: '~ 150 gr / piece', 
-    origin: 'Greece', 
-    img: require('./assets/fruits_category.png'), 
-    desc: 'Oranges are a type of low calorie, highly nutritious citrus fruit. As part of a healthy and varied diet, oranges contribute to strong, clear skin and can help lower a person’s risk of many conditions.' 
-  },
-  { 
-    id: 'croissant', 
-    category: 'bread', 
-    name: 'Golden Croissant', 
-    price: '1.50', 
-    unit: 'piece', 
-    approx: '~ 80 gr / piece', 
-    origin: 'France', 
-    img: require('./assets/bread_category.png'), 
-    desc: 'A croissant is a buttery, flaky, viennoiserie pastry named for its historical crescent shape. Croissants and other viennoiserie are made of a layered yeast-leavened dough.' 
-  },
-  { 
-    id: 'chocolate', 
-    category: 'sweets', 
-    name: 'Chocolate Pralines', 
-    price: '3.80', 
-    unit: 'box', 
-    approx: '~ 250 gr / box', 
-    origin: 'Belgium', 
-    img: require('./assets/sweets_category.png'), 
-    desc: 'Belgian chocolate pralines are famous worldwide for their premium quality, rich filling, and elegant presentation. Made of a chocolate shell filled with soft hazelnut paste, ganache, or marzipan.' 
-  }
+  { id: 'lettuce', category: 'vegetables', name: 'Boston Lettuce', price: '1.10', unit: 'piece', approx: '~ 150 gr / piece', origin: 'Spain', img: require('./assets/boston_lettuce.png'), desc: 'Lettuce is an annual plant of the daisy family, Asteraceae. It is most often grown as a leaf vegetable, but sometimes for its stem and seeds. Lettuce is most often used for salads, although it is also seen in other kinds of food, such as soups, sandwiches and wraps; it can also be grilled.' },
+  { id: 'cauliflower', category: 'vegetables', name: 'Purple Cauliflower', price: '1.85', unit: 'kg', approx: '~ 1 kg / piece', origin: 'France', img: require('./assets/purple_cauliflower.png'), desc: 'Purple cauliflower is a stunning colorful variety of cauliflower that tastes similar to white cauliflower but with a sweeter and nuttier flavor. It gets its vibrant purple color from anthocyanins, which are powerful antioxidants.' },
+  { id: 'cabbage', category: 'vegetables', name: 'Savoy Cabbage', price: '1.45', unit: 'piece', approx: '~ 800 gr / piece', origin: 'Italy', img: require('./assets/savoy_cabbage.png'), desc: 'Savoy cabbage is a variety of the plant species Brassica oleracea. Savoy cabbage is round and has crinkled, emerald-green leaves. The leaves are tender and have a mild, sweet flavor, making them ideal for cooking or stuffing.' },
+  { id: 'orange', category: 'fruits', name: 'Fresh Oranges', price: '2.20', unit: 'kg', approx: '~ 150 gr / piece', origin: 'Greece', img: require('./assets/fruits_category.png'), desc: 'Oranges are a type of low calorie, highly nutritious citrus fruit. As part of a healthy and varied diet, oranges contribute to strong, clear skin and can help lower a person\'s risk of many conditions.' },
+  { id: 'croissant', category: 'bread', name: 'Golden Croissant', price: '1.50', unit: 'piece', approx: '~ 80 gr / piece', origin: 'France', img: require('./assets/bread_category.png'), desc: 'A croissant is a buttery, flaky, viennoiserie pastry named for its historical crescent shape. Croissants and other viennoiserie are made of a layered yeast-leavened dough.' },
+  { id: 'chocolate', category: 'sweets', name: 'Chocolate Pralines', price: '3.80', unit: 'box', approx: '~ 250 gr / box', origin: 'Belgium', img: require('./assets/sweets_category.png'), desc: 'Belgian chocolate pralines are famous worldwide for their premium quality, rich filling, and elegant presentation. Made of a chocolate shell filled with soft hazelnut paste, ganache, or marzipan.' },
 ];
 
-/* ==========================================================================
-   Tactile Spring Scale Button Component (Haptic Animation with Tailwind CSS)
-   ========================================================================== */
-const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
+// ─── Scale-press animated button ────────────────────────────────────────────
+const AnimatedTouch = Animated.createAnimatedComponent(TouchableOpacity);
 
 const ScaleButton = ({ children, onPress, style, activeOpacity = 0.9 }) => {
-  const scaleValue = useRef(new Animated.Value(1)).current;
-
-  const onPressIn = () => {
-    Animated.timing(scaleValue, {
-      toValue: 0.95,
-      duration: 110,
-      easing: Easing.out(Easing.cubic),
-      useNativeDriver: true,
-    }).start();
-  };
-
-  const onPressOut = () => {
-    Animated.spring(scaleValue, {
-      toValue: 1,
-      velocity: 1.5,
-      tension: 60,
-      friction: 8,
-      useNativeDriver: true,
-    }).start();
-  };
-
+  const scale = useRef(new Animated.Value(1)).current;
+  const onPressIn = () => Animated.timing(scale, { toValue: 0.95, duration: 110, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  const onPressOut = () => Animated.spring(scale, { toValue: 1, velocity: 1.5, tension: 60, friction: 8, useNativeDriver: true }).start();
   return (
-    <AnimatedTouchableOpacity
-      onPress={onPress}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
-      activeOpacity={activeOpacity}
-      style={[style, { transform: [{ scale: scaleValue }] }]}
-    >
+    <AnimatedTouch onPress={onPress} onPressIn={onPressIn} onPressOut={onPressOut} activeOpacity={activeOpacity} style={[style, { transform: [{ scale }] }]}>
       {children}
-    </AnimatedTouchableOpacity>
+    </AnimatedTouch>
   );
 };
 
 export default function App() {
-  // Navigation State
-  const [currentScreen, setCurrentScreen] = useState('Splash'); // Splash, Categories, ProductsList, ItemDetail, Checkout, Payment, Profile
-  
-  // Transition Animation States (Optimized with Easing & Springs)
+  const [currentScreen, setCurrentScreen] = useState('Splash');
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const slideAnim = useRef(new Animated.Value(0)).current;
-
-  // Welcome Overlay & Confetti Animation States
   const [showWelcome, setShowWelcome] = useState(false);
   const welcomeFade = useRef(new Animated.Value(0)).current;
   const welcomeScale = useRef(new Animated.Value(0.8)).current;
 
-  // Custom Confetti System Particles (45 particles)
   const confettiParticles = useRef([...Array(45)].map(() => ({
-    x: new Animated.Value(SCREEN_WIDTH / 2),
-    y: new Animated.Value(SCREEN_HEIGHT),
+    tx: new Animated.Value(0),
+    ty: new Animated.Value(0),
     rot: new Animated.Value(0),
-    color: ['#FFC107', '#FF5722', '#E91E63', '#9C27B0', '#3F51B5', '#00BCD4', '#4CAF50', '#8BC34A'][Math.floor(Math.random() * 8)],
-    size: Math.random() * 8 + 6,
-    shape: ['circle', 'square'][Math.floor(Math.random() * 2)],
-    tilt: Math.random() * 360,
+    color: ['#FFC107','#FF5722','#E91E63','#9C27B0','#3F51B5','#00BCD4','#4CAF50','#8BC34A'][Math.floor(Math.random()*8)],
+    size: Math.random()*8+6,
+    shape: ['circle','square'][Math.floor(Math.random()*2)],
+    startX: Math.random() * SCREEN_WIDTH,
+    startY: SCREEN_HEIGHT - 60,
   }))).current;
 
-  // Active dynamic pointers
-  const [selectedCategoryId, setSelectedCategoryId] = useState('vegetables'); // vegetables, fruits, bread, sweets
+  const [selectedCategoryId, setSelectedCategoryId] = useState('vegetables');
   const [selectedProductId, setSelectedProductId] = useState('lettuce');
-
-  // Global State
   const [cartCount, setCartCount] = useState(0);
-  const [likedProducts, setLikedProducts] = useState({
-    lettuce: false,
-    cauliflower: false,
-    cabbage: false,
-    orange: false,
-    croissant: false,
-    chocolate: false,
-  });
-
-  // Cart Badge Animation State
+  const [likedProducts, setLikedProducts] = useState({ lettuce:false, cauliflower:false, cabbage:false, orange:false, croissant:false, chocolate:false });
   const badgeScale = useRef(new Animated.Value(1)).current;
-
-  // Delivery & Settings State
-  const [deliveryOption, setDeliveryOption] = useState('drone'); // pickup, courier, drone
+  const [deliveryOption, setDeliveryOption] = useState('drone');
   const [nonContact, setNonContact] = useState(true);
-
-  // Payment Form State
   const [cardHolder, setCardHolder] = useState('Alexandra Smith');
   const [cardNumber, setCardNumber] = useState('4747 4747 4747 4747');
   const [cardExpiry, setCardExpiry] = useState('07/21');
   const [cardCvc, setCardCvc] = useState('474');
-
-  // Checkout Masked Card
   const [savedCardNumber, setSavedCardNumber] = useState('4747 4747 4747 4747');
-
-  // Search States
   const [searchCategory, setSearchCategory] = useState('');
   const [searchProduct, setSearchProduct] = useState('');
 
-  // Handle Dynamic Screen Navigation (Instant responsive transition)
   const navigateTo = (targetScreen) => {
-    // Stage 1: Swap screen content instantly (0ms delay)
     setCurrentScreen(targetScreen);
-    
-    // Stage 2: Reset animation inputs immediately
     fadeAnim.setValue(0);
-    slideAnim.setValue(12); // Start slightly lower
-    
-    // Stage 3: Smooth, luxurious fluid entry transitions
+    slideAnim.setValue(12);
     Animated.parallel([
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 300,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.spring(slideAnim, {
-        toValue: 0,
-        tension: 45,
-        friction: 9,
-        useNativeDriver: true,
-      })
+      Animated.timing(fadeAnim, { toValue: 1, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.spring(slideAnim, { toValue: 0, tension: 45, friction: 9, useNativeDriver: true }),
     ]).start();
   };
 
-  // Trigger Confetti Blast & Welcome Card Overlay
   const triggerConfettiAndWelcome = () => {
     setShowWelcome(true);
-
-    // Fade in the welcome card gently
     Animated.parallel([
-      Animated.timing(welcomeFade, {
-        toValue: 1,
-        duration: 350,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.spring(welcomeScale, {
-        toValue: 1,
-        tension: 50,
-        friction: 8,
-        useNativeDriver: true,
-      })
+      Animated.timing(welcomeFade, { toValue: 1, duration: 350, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
+      Animated.spring(welcomeScale, { toValue: 1, tension: 50, friction: 8, useNativeDriver: true }),
     ]).start();
 
-    // Fire Confetti Particles
     confettiParticles.forEach((p) => {
-      // Reset values to bottom center
-      p.x.setValue(SCREEN_WIDTH / 2);
-      p.y.setValue(SCREEN_HEIGHT - 60);
+      p.tx.setValue(0);
+      p.ty.setValue(0);
       p.rot.setValue(0);
-
-      // Random target paths
-      const targetY = Math.random() * (SCREEN_HEIGHT * 0.5) + (SCREEN_HEIGHT * 0.15); // upper half
-      const targetX = Math.random() * SCREEN_WIDTH;
+      const targetTX = (Math.random() * SCREEN_WIDTH) - p.startX;
+      const targetTY = -(p.startY - (Math.random() * (SCREEN_HEIGHT * 0.5) + SCREEN_HEIGHT * 0.15));
       const targetRot = Math.random() * 720 - 360;
-
-      // Sequential animation: Shoot up, then fall down
       Animated.sequence([
-        // Phase A: Explosion upward
         Animated.parallel([
-          Animated.timing(p.x, {
-            toValue: targetX,
-            duration: 600 + Math.random() * 200,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(p.y, {
-            toValue: targetY,
-            duration: 600 + Math.random() * 200,
-            easing: Easing.out(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(p.rot, {
-            toValue: targetRot,
-            duration: 600 + Math.random() * 200,
-            useNativeDriver: true,
-          })
+          Animated.timing(p.tx, { toValue: targetTX, duration: 600+Math.random()*200, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(p.ty, { toValue: targetTY, duration: 600+Math.random()*200, easing: Easing.out(Easing.quad), useNativeDriver: true }),
+          Animated.timing(p.rot, { toValue: targetRot, duration: 600+Math.random()*200, useNativeDriver: true }),
         ]),
-        // Phase B: Cascade down
         Animated.parallel([
-          Animated.timing(p.x, {
-            toValue: targetX + (Math.random() * 120 - 60),
-            duration: 1400 + Math.random() * 400,
-            easing: Easing.linear,
-            useNativeDriver: true,
-          }),
-          Animated.timing(p.y, {
-            toValue: SCREEN_HEIGHT + 30,
-            duration: 1400 + Math.random() * 400,
-            easing: Easing.in(Easing.quad),
-            useNativeDriver: true,
-          }),
-          Animated.timing(p.rot, {
-            toValue: targetRot + (Math.random() * 360),
-            duration: 1400 + Math.random() * 400,
-            useNativeDriver: true,
-          })
-        ])
+          Animated.timing(p.tx, { toValue: targetTX+(Math.random()*120-60), duration: 1400+Math.random()*400, easing: Easing.linear, useNativeDriver: true }),
+          Animated.timing(p.ty, { toValue: SCREEN_HEIGHT, duration: 1400+Math.random()*400, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+          Animated.timing(p.rot, { toValue: targetRot+Math.random()*360, duration: 1400+Math.random()*400, useNativeDriver: true }),
+        ]),
       ]).start();
     });
 
-    // After 2.6 seconds, fade out and navigate to Categories
     setTimeout(() => {
-      Animated.timing(welcomeFade, {
-        toValue: 0,
-        duration: 350,
-        easing: Easing.inOut(Easing.quad),
-        useNativeDriver: true,
-      }).start(() => {
+      Animated.timing(welcomeFade, { toValue: 0, duration: 350, easing: Easing.inOut(Easing.quad), useNativeDriver: true }).start(() => {
         setShowWelcome(false);
         navigateTo('Categories');
       });
     }, 2600);
   };
 
-  // Handle Like Toggle
-  const toggleLike = (productId) => {
-    setLikedProducts((prev) => ({
-      ...prev,
-      [productId]: !prev[productId],
-    }));
-  };
+  const toggleLike = (id) => setLikedProducts(prev => ({ ...prev, [id]: !prev[id] }));
 
-  // Add Item to Cart with Smooth Soft Spring Badge Animation
-  const handleAddToCart = (productName) => {
-    setCartCount((prev) => prev + 1);
-    
-    // Trigger soft bounce on the badge
+  const handleAddToCart = (name) => {
+    setCartCount(prev => prev + 1);
     badgeScale.setValue(1);
     Animated.sequence([
-      Animated.timing(badgeScale, {
-        toValue: 1.35,
-        duration: 140,
-        useNativeDriver: true,
-      }),
-      Animated.spring(badgeScale, {
-        toValue: 1,
-        tension: 60,
-        friction: 8,
-        useNativeDriver: true,
-      })
+      Animated.timing(badgeScale, { toValue: 1.35, duration: 140, useNativeDriver: true }),
+      Animated.spring(badgeScale, { toValue: 1, tension: 60, friction: 8, useNativeDriver: true }),
     ]).start();
-
-    Alert.alert('Succès', `${productName} a été ajouté au panier.`);
+    Alert.alert('Succès', `${name} a été ajouté au panier.`);
   };
 
-  // Sync Card Number Input Formatting
   const handleCardNumberChange = (text) => {
     let cleaned = text.replace(/[^0-9]/g, '');
     let formatted = '';
-    for (let i = 0; i < cleaned.length; i++) {
-      if (i > 0 && i % 4 === 0) {
-        formatted += ' ';
-      }
-      formatted += cleaned[i];
-    }
+    for (let i = 0; i < cleaned.length; i++) { if (i > 0 && i % 4 === 0) formatted += ' '; formatted += cleaned[i]; }
     setCardNumber(formatted.slice(0, 19));
   };
-
-  // Sync Expiry input Formatting (MM/YY)
   const handleExpiryChange = (text) => {
     let cleaned = text.replace(/[^0-9]/g, '');
-    let formatted = cleaned;
-    if (cleaned.length > 2) {
-      formatted = cleaned.slice(0, 2) + '/' + cleaned.slice(2, 4);
-    }
-    setCardExpiry(formatted.slice(0, 5));
+    setCardExpiry((cleaned.length > 2 ? cleaned.slice(0,2)+'/'+cleaned.slice(2,4) : cleaned).slice(0,5));
   };
+  const handleCvcChange = (text) => setCardCvc(text.replace(/[^0-9]/g,'').slice(0,3));
 
-  // CVC formatting
-  const handleCvcChange = (text) => {
-    let cleaned = text.replace(/[^0-9]/g, '');
-    setCardCvc(cleaned.slice(0, 3));
-  };
-
-  // Save Card
   const savePaymentCard = () => {
-    const digitsOnly = cardNumber.replace(/\s+/g, '');
-    if (digitsOnly.length < 16) {
-      Alert.alert('Erreur', 'Veuillez entrer un numéro de carte à 16 chiffres.');
-      return;
-    }
-    if (cardExpiry.length < 5) {
-      Alert.alert('Erreur', "Veuillez entrer une date d'expiration valide (MM/YY).");
-      return;
-    }
-    if (cardCvc.length < 3) {
-      Alert.alert('Erreur', 'Veuillez entrer un code CVC valide.');
-      return;
-    }
-
+    if (cardNumber.replace(/\s+/g,'').length < 16) return Alert.alert('Erreur','Numéro de carte invalide.');
+    if (cardExpiry.length < 5) return Alert.alert('Erreur',"Date d'expiration invalide.");
+    if (cardCvc.length < 3) return Alert.alert('Erreur','CVC invalide.');
     setSavedCardNumber(cardNumber);
-    Alert.alert('Succès', 'Votre carte bancaire a été enregistrée.');
+    Alert.alert('Succès','Carte enregistrée.');
     navigateTo('Checkout');
   };
 
-  // Autofill mock scan
-  const handleCameraScan = () => {
-    setCardHolder('Alexandra Smith');
-    setCardNumber('4747 4747 4747 4747');
-    setCardExpiry('07/21');
-    setCardCvc('474');
-    Alert.alert('Scan d\'appareil photo', 'Informations de carte pré-remplies.');
-  };
-
-  // Navigation router
-  const renderScreen = () => {
-    switch (currentScreen) {
-      case 'Splash':
-        return renderSplashScreen();
-      case 'Categories':
-        return renderCategoriesScreen();
-      case 'ProductsList':
-        return renderProductsListScreen();
-      case 'ItemDetail':
-        return renderItemDetailScreen();
-      case 'Checkout':
-        return renderCheckoutScreen();
-      case 'Payment':
-        return renderPaymentScreen();
-      case 'Profile':
-        return renderProfileScreen();
-      default:
-        return renderSplashScreen();
-    }
-  };
-
-  /* ==========================================================================
-     SCREENS RENDERING FUNCTIONS (Tailwind CSS styled with twrnc)
-     ========================================================================== */
-
-  // 1. Splash Screen
-  const renderSplashScreen = () => {
-    return (
-      <View style={tw`flex-1 bg-[#F6F5F5]`}>
-        {/* Upper Purple Area with waves */}
-        <View style={tw`flex-[1.2] bg-[#A259FF] justify-center px-7.5 relative overflow-hidden`}>
-          <View style={[tw`absolute rounded-full bg-[rgba(255,255,255,0.05)]`, { width: SCREEN_WIDTH * 2, height: SCREEN_WIDTH * 2, borderRadius: SCREEN_WIDTH * 0.8, top: -SCREEN_WIDTH * 0.9, left: -SCREEN_WIDTH * 0.5 }]} />
-          <View style={[tw`absolute rounded-full bg-[rgba(255,255,255,0.03)]`, { width: SCREEN_WIDTH * 2, height: SCREEN_WIDTH * 2, borderRadius: SCREEN_WIDTH * 0.8, top: -SCREEN_WIDTH * 0.85, left: -SCREEN_WIDTH * 0.4 }]} />
-          
-          <View style={tw`w-16 h-16 rounded-full bg-[#E5E0F2] justify-center items-center mt-5`}>
-            <Text style={tw`text-[32px] font-bold text-[#7203FF]`}>D</Text>
-          </View>
+  // ─── Bottom Tab Bar ───────────────────────────────────────────────────────
+  const renderBottomTabBar = (active) => (
+    <View style={s.tabBar}>
+      <ScaleButton style={s.tabBtn} onPress={() => { if (currentScreen!=='Categories'&&currentScreen!=='ProductsList') navigateTo('Categories'); }}>
+        <Ionicons name={active==='categories'?'grid':'grid-outline'} size={24} color={active==='categories'?C.purple:C.muted} />
+      </ScaleButton>
+      <ScaleButton style={s.tabBtn} onPress={() => navigateTo('Checkout')}>
+        <View style={{ position:'relative', width:44, height:44, justifyContent:'center', alignItems:'center' }}>
+          <Ionicons name={active==='cart'?'cart':'cart-outline'} size={24} color={active==='cart'?C.purple:C.muted} />
+          {cartCount > 0 && (
+            <Animated.View style={[s.badge, { transform:[{ scale: badgeScale }] }]}>
+              <Text style={s.badgeText}>{cartCount}</Text>
+            </Animated.View>
+          )}
         </View>
+      </ScaleButton>
+      <ScaleButton style={s.tabBtn} onPress={() => navigateTo('Profile')}>
+        <Ionicons name={active==='profile'?'person':'person-outline'} size={24} color={active==='profile'?C.purple:C.muted} />
+      </ScaleButton>
+    </View>
+  );
 
-        {/* Lower Content Card */}
-        <View style={tw`bg-[#F6F5F5] rounded-t-[30px] pt-9 px-7.5 pb-8 items-center -mt-5`}>
-          <View style={tw`w-[104px] h-[104px] rounded-full bg-white justify-center items-center mb-6`}>
-            <Feather name="box" size={36} color="#2D0C57" />
-          </View>
-          
-          <Text style={tw`text-[28px] font-bold text-[#2D0C57] text-center leading-[34px] mb-4`}>Non-Contact Deliveries</Text>
-          
-          <Text style={tw`text-[15px] text-[#9586A8] text-center leading-6 mb-7`}>
-            When placing an order, select the option “Contactless delivery” and the courier will leave your order at the door.
-          </Text>
-
-          <ScaleButton 
-            style={tw`w-full h-14 bg-[#0BCE83] rounded-lg justify-center items-center`} 
-            onPress={triggerConfettiAndWelcome}
-          >
-            <Text style={tw`text-white text-[15px] font-semibold tracking-wider`}>ORDER NOW</Text>
-          </ScaleButton>
-
-          <ScaleButton 
-            style={tw`w-full h-12 justify-center items-center mt-2`} 
-            onPress={() => Alert.alert('Figma Replication', 'Expo Go Application Prototype')}
-          >
-            <Text style={tw`text-[#9586A8] text-[15px] font-semibold`}>DISMISS</Text>
-          </ScaleButton>
+  // ─── Splash ───────────────────────────────────────────────────────────────
+  const renderSplash = () => (
+    <View style={{ flex:1, backgroundColor:C.bg }}>
+      <View style={{ flex:1.2, backgroundColor:C.splashPurple, justifyContent:'center', paddingHorizontal:30, overflow:'hidden' }}>
+        <View style={{ position:'absolute', width:SCREEN_WIDTH*2, height:SCREEN_WIDTH*2, borderRadius:SCREEN_WIDTH*0.8, backgroundColor:'rgba(255,255,255,0.05)', top:-SCREEN_WIDTH*0.9, left:-SCREEN_WIDTH*0.5 }} />
+        <View style={{ width:64, height:64, borderRadius:32, backgroundColor:C.purpleLight, justifyContent:'center', alignItems:'center', marginTop:20 }}>
+          <Text style={{ fontSize:32, fontWeight:'bold', color:C.purple }}>D</Text>
         </View>
       </View>
-    );
-  };
+      <View style={{ backgroundColor:C.bg, borderTopLeftRadius:30, borderTopRightRadius:30, paddingTop:36, paddingHorizontal:30, paddingBottom:32, alignItems:'center', marginTop:-5 }}>
+        <View style={{ width:104, height:104, borderRadius:52, backgroundColor:C.white, justifyContent:'center', alignItems:'center', marginBottom:24 }}>
+          <Feather name="box" size={36} color={C.dark} />
+        </View>
+        <Text style={{ fontSize:28, fontWeight:'bold', color:C.dark, textAlign:'center', lineHeight:34, marginBottom:16 }}>Non-Contact Deliveries</Text>
+        <Text style={{ fontSize:15, color:C.muted, textAlign:'center', lineHeight:24, marginBottom:28 }}>When placing an order, select the option "Contactless delivery" and the courier will leave your order at the door.</Text>
+        <ScaleButton style={s.btnGreen} onPress={triggerConfettiAndWelcome}>
+          <Text style={s.btnGreenText}>ORDER NOW</Text>
+        </ScaleButton>
+        <ScaleButton style={s.btnGhost} onPress={() => Alert.alert('Figma Replication','Expo Go Prototype')}>
+          <Text style={{ color:C.muted, fontSize:15, fontWeight:'600' }}>DISMISS</Text>
+        </ScaleButton>
+      </View>
+    </View>
+  );
 
-  // 2. Categories Screen
-  const renderCategoriesScreen = () => {
-    const categories = [
-      { id: 'vegetables', title: 'Vegetables', count: 43, img: require('./assets/vegetables_category.png') },
-      { id: 'fruits', title: 'Fruits', count: 32, img: require('./assets/fruits_category.png') },
-      { id: 'bread', title: 'Bread', count: 22, img: require('./assets/bread_category.png') },
-      { id: 'sweets', title: 'Sweets', count: 56, img: require('./assets/sweets_category.png') },
-    ];
-
-    const filteredCategories = categories.filter(c =>
-      c.title.toLowerCase().includes(searchCategory.toLowerCase())
-    );
+  // ─── Categories ───────────────────────────────────────────────────────────
+  const renderCategories = () => {
+    const cats = [
+      { id:'vegetables', title:'Vegetables', count:43, img:require('./assets/vegetables_category.png') },
+      { id:'fruits', title:'Fruits', count:32, img:require('./assets/fruits_category.png') },
+      { id:'bread', title:'Bread', count:22, img:require('./assets/bread_category.png') },
+      { id:'sweets', title:'Sweets', count:56, img:require('./assets/sweets_category.png') },
+    ].filter(c => c.title.toLowerCase().includes(searchCategory.toLowerCase()));
 
     return (
-      <SafeAreaView style={tw`flex-1 bg-[#F6F5F5]`}>
-        <View style={tw`flex-1 px-5 justify-between`}>
-          <Text style={tw`text-[28px] font-bold text-[#2D0C57] mt-5 mb-2.5`}>Categories</Text>
-
-          {/* Search bar */}
-          <View style={tw`flex-row items-center bg-white rounded-3xl border border-[#D9D0E3] h-12 px-4 my-3`}>
-            <Feather name="search" size={20} color="#9586A8" style={tw`mr-2.5`} />
-            <TextInput
-              style={tw`flex-1 text-base text-[#2D0C57]`}
-              placeholder="Search"
-              placeholderTextColor="#9586A8"
-              value={searchCategory}
-              onChangeText={setSearchCategory}
-            />
+      <SafeAreaView style={s.screen}>
+        <View style={s.screenInner}>
+          <Text style={s.pageTitle}>Categories</Text>
+          <View style={s.searchBar}>
+            <Feather name="search" size={20} color={C.muted} style={{ marginRight:10 }} />
+            <TextInput style={s.searchInput} placeholder="Search" placeholderTextColor={C.muted} value={searchCategory} onChangeText={setSearchCategory} />
           </View>
-
-          {/* Categories Grid */}
-          <ScrollView contentContainerStyle={tw`flex-row flex-wrap justify-between py-2.5`} showsVerticalScrollIndicator={false}>
-            {filteredCategories.map((item) => (
-              <ScaleButton
-                key={item.id}
-                style={tw`bg-white border border-[#D9D0E3] rounded-lg w-[47%] mb-4 overflow-hidden`}
-                onPress={() => {
-                  setSelectedCategoryId(item.id);
-                  navigateTo('ProductsList');
-                }}
-              >
-                <View style={tw`w-full`}>
-                  <Image source={item.img} style={tw`w-full h-[110px] bg-[#F8F9FA]`} resizeMode="cover" />
-                  <View style={tw`p-3`}>
-                    <Text style={tw`text-[15px] font-semibold text-[#2D0C57] mb-1`}>{item.title}</Text>
-                    <Text style={tw`text-[12px] text-[#9586A8]`}>({item.count})</Text>
-                  </View>
+          <ScrollView contentContainerStyle={{ flexDirection:'row', flexWrap:'wrap', justifyContent:'space-between', paddingVertical:10 }} showsVerticalScrollIndicator={false}>
+            {cats.map(item => (
+              <ScaleButton key={item.id} style={s.catCard} onPress={() => { setSelectedCategoryId(item.id); navigateTo('ProductsList'); }}>
+                <Image source={item.img} style={{ width:'100%', height:110, backgroundColor:'#f8f9fa' }} resizeMode="cover" />
+                <View style={{ padding:12 }}>
+                  <Text style={{ fontSize:15, fontWeight:'600', color:C.dark, marginBottom:4 }}>{item.title}</Text>
+                  <Text style={{ fontSize:12, color:C.muted }}>({item.count})</Text>
                 </View>
               </ScaleButton>
             ))}
           </ScrollView>
-
-          {/* Bottom Tab Bar */}
           {renderBottomTabBar('categories')}
         </View>
       </SafeAreaView>
     );
   };
 
-  // 3. Products List Screen
-  const renderProductsListScreen = () => {
-    const products = PRODUCT_CATALOG.filter(p => p.category === selectedCategoryId);
-    
-    const filteredProducts = products.filter(p =>
-      p.name.toLowerCase().includes(searchProduct.toLowerCase())
-    );
-
-    const getCategoryDisplayTitle = () => {
-      switch (selectedCategoryId) {
-        case 'vegetables': return 'Vegetables';
-        case 'fruits': return 'Fruits';
-        case 'bread': return 'Bread';
-        case 'sweets': return 'Sweets';
-        default: return 'Products';
-      }
-    };
-
+  // ─── Products List ────────────────────────────────────────────────────────
+  const renderProductsList = () => {
+    const titles = { vegetables:'Vegetables', fruits:'Fruits', bread:'Bread', sweets:'Sweets' };
+    const products = PRODUCT_CATALOG.filter(p => p.category===selectedCategoryId && p.name.toLowerCase().includes(searchProduct.toLowerCase()));
     return (
-      <SafeAreaView style={tw`flex-1 bg-[#F6F5F5]`}>
-        <View style={tw`flex-1 px-5 justify-between`}>
-          {/* Header row */}
-          <View style={tw`flex-row items-center py-3.5 gap-4`}>
-            <ScaleButton onPress={() => navigateTo('Categories')} style={tw`w-11 h-11 justify-center items-center`}>
-              <Ionicons name="chevron-back" size={24} color="#2D0C57" />
+      <SafeAreaView style={s.screen}>
+        <View style={s.screenInner}>
+          <View style={s.headerRow}>
+            <ScaleButton onPress={() => navigateTo('Categories')} style={s.backBtn}>
+              <Ionicons name="chevron-back" size={24} color={C.dark} />
             </ScaleButton>
-            <Text style={tw`text-[22px] font-bold text-[#2D0C57]`}>{getCategoryDisplayTitle()}</Text>
+            <Text style={s.pageTitle2}>{titles[selectedCategoryId]}</Text>
           </View>
-
-          {/* Search bar */}
-          <View style={tw`flex-row items-center bg-white rounded-3xl border border-[#D9D0E3] h-12 px-4 my-3`}>
-            <Feather name="search" size={20} color="#9586A8" style={tw`mr-2.5`} />
-            <TextInput
-              style={tw`flex-1 text-base text-[#2D0C57]`}
-              placeholder="Search"
-              placeholderTextColor="#9586A8"
-              value={searchProduct}
-              onChangeText={setSearchProduct}
-            />
+          <View style={s.searchBar}>
+            <Feather name="search" size={20} color={C.muted} style={{ marginRight:10 }} />
+            <TextInput style={s.searchInput} placeholder="Search" placeholderTextColor={C.muted} value={searchProduct} onChangeText={setSearchProduct} />
           </View>
-
-          {/* Horizontal Pills Scroll */}
-          {selectedCategoryId === 'vegetables' && (
-            <View style={{ height: 46, marginBottom: 12 }}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={tw`pl-1 pr-5 items-center gap-2`}>
-                <ScaleButton style={tw`px-4 py-2 bg-[#E5E0F2] rounded-2xl`}>
-                  <View style={tw`flex-row items-center`}>
-                    <Ionicons name="checkmark" size={14} color="#7203FF" style={tw`mr-1.5`} />
-                    <Text style={tw`text-[#7203FF] text-[13px] font-semibold`}>Cabbage and lettuce (14)</Text>
-                  </View>
-                </ScaleButton>
-                <View style={tw`px-4 py-2 bg-white rounded-2xl border border-[#D9D0E3]`}><Text style={tw`text-[#9586A8] text-[13px] font-medium`}>Cucumbers and tomatoes (10)</Text></View>
-                <View style={tw`px-4 py-2 bg-white rounded-2xl border border-[#D9D0E3]`}><Text style={tw`text-[#9586A8] text-[13px] font-medium`}>Onions and garlic (8)</Text></View>
-                <View style={tw`px-4 py-2 bg-white rounded-2xl border border-[#D9D0E3]`}><Text style={tw`text-[#9586A8] text-[13px] font-medium`}>Peppers (7)</Text></View>
-              </ScrollView>
-            </View>
+          {selectedCategoryId==='vegetables' && (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ height:46, marginBottom:12 }} contentContainerStyle={{ paddingLeft:4, paddingRight:20, alignItems:'center', gap:8 }}>
+              <View style={s.pillActive}><Ionicons name="checkmark" size={14} color={C.purple} /><Text style={s.pillActiveText}> Cabbage and lettuce (14)</Text></View>
+              <View style={s.pill}><Text style={s.pillText}>Cucumbers and tomatoes (10)</Text></View>
+              <View style={s.pill}><Text style={s.pillText}>Onions and garlic (8)</Text></View>
+              <View style={s.pill}><Text style={s.pillText}>Peppers (7)</Text></View>
+            </ScrollView>
           )}
-
-          {/* Product list */}
-          <ScrollView showsVerticalScrollIndicator={false} style={tw`flex-1`}>
-            <View style={tw`gap-5 pb-6`}>
-              {filteredProducts.map((item) => (
-                <ScaleButton
-                  key={item.id}
-                  style={tw`w-full bg-transparent`}
-                  onPress={() => {
-                    setSelectedProductId(item.id);
-                    navigateTo('ItemDetail');
-                  }}
-                >
-                  <View style={tw`flex-row w-full gap-4`}>
-                    <Image source={item.img} style={tw`w-[110px] h-[100px] rounded-lg bg-white`} resizeMode="cover" />
-                    <View style={tw`flex-1 justify-between py-1`}>
-                      <Text style={tw`text-[17px] font-semibold text-[#2D0C57]`}>{item.name}</Text>
-                      <View style={tw`flex-row items-baseline`}>
-                        <Text style={tw`text-[20px] font-bold text-[#2D0C57]`}>{item.price}</Text>
-                        <Text style={tw`text-sm text-[#9586A8]`}> € / {item.unit}</Text>
+          <ScrollView showsVerticalScrollIndicator={false} style={{ flex:1 }}>
+            <View style={{ gap:20, paddingBottom:24 }}>
+              {products.map(item => (
+                <ScaleButton key={item.id} style={{ width:'100%' }} onPress={() => { setSelectedProductId(item.id); navigateTo('ItemDetail'); }}>
+                  <View style={{ flexDirection:'row', width:'100%', gap:16 }}>
+                    <Image source={item.img} style={{ width:110, height:100, borderRadius:8, backgroundColor:C.white }} resizeMode="cover" />
+                    <View style={{ flex:1, justifyContent:'space-between', paddingVertical:4 }}>
+                      <Text style={{ fontSize:17, fontWeight:'600', color:C.dark }}>{item.name}</Text>
+                      <View style={{ flexDirection:'row', alignItems:'baseline' }}>
+                        <Text style={{ fontSize:20, fontWeight:'bold', color:C.dark }}>{item.price}</Text>
+                        <Text style={{ fontSize:14, color:C.muted }}> € / {item.unit}</Text>
                       </View>
-                      
-                      {/* Row of buttons */}
-                      <View style={tw`flex-row gap-4 mt-2`}>
-                        <TouchableOpacity
-                          style={[tw`w-11 h-11 border border-[#D9D0E3] rounded-lg bg-white justify-center items-center`, likedProducts[item.id] && tw`bg-[#FFE5EC] border-[#FF4D6D]`]}
-                          onPress={() => toggleLike(item.id)}
-                        >
-                          <Ionicons 
-                            name={likedProducts[item.id] ? "heart" : "heart-outline"} 
-                            size={20} 
-                            color={likedProducts[item.id] ? "#ff4d6d" : "#9586A8"} 
-                          />
+                      <View style={{ flexDirection:'row', gap:16, marginTop:8 }}>
+                        <TouchableOpacity style={[s.iconBtn, likedProducts[item.id]&&s.iconBtnLiked]} onPress={() => toggleLike(item.id)}>
+                          <Ionicons name={likedProducts[item.id]?'heart':'heart-outline'} size={20} color={likedProducts[item.id]?C.red:C.muted} />
                         </TouchableOpacity>
-                        <TouchableOpacity
-                          style={tw`w-11 h-11 rounded-lg bg-[#0BCE83] justify-center items-center`}
-                          onPress={() => handleAddToCart(item.name)}
-                        >
-                          <Feather name="plus" size={20} color="#FFFFFF" />
+                        <TouchableOpacity style={s.iconBtnGreen} onPress={() => handleAddToCart(item.name)}>
+                          <Feather name="plus" size={20} color={C.white} />
                         </TouchableOpacity>
                       </View>
                     </View>
                   </View>
                 </ScaleButton>
               ))}
-
-              {filteredProducts.length === 0 && (
-                <View style={tw`py-10 items-center`}>
-                  <Text style={tw`text-[#9586A8] text-[15px]`}>Aucun produit trouvé</Text>
-                </View>
-              )}
+              {products.length===0 && <View style={{ paddingVertical:40, alignItems:'center' }}><Text style={{ color:C.muted, fontSize:15 }}>Aucun produit trouvé</Text></View>}
             </View>
           </ScrollView>
-
-          {/* Bottom Tab Bar */}
           {renderBottomTabBar('categories')}
         </View>
       </SafeAreaView>
     );
   };
 
-  // 4. Item Detail Screen
-  const renderItemDetailScreen = () => {
-    const product = PRODUCT_CATALOG.find(p => p.id === selectedProductId) || PRODUCT_CATALOG[0];
-
+  // ─── Item Detail ──────────────────────────────────────────────────────────
+  const renderItemDetail = () => {
+    const p = PRODUCT_CATALOG.find(p => p.id===selectedProductId)||PRODUCT_CATALOG[0];
     return (
-      <View style={tw`flex-1 bg-[#F6F5F5]`}>
-        {/* Background / Hero Area */}
-        <View style={[tw`bg-[#ECF5EB] relative`, { height: SCREEN_HEIGHT * 0.35 }]}>
-          <Image source={product.img} style={tw`w-full h-full`} resizeMode="cover" />
-          
-          <ScaleButton onPress={() => navigateTo('ProductsList')} style={tw`absolute top-12 left-5 w-11 h-11 rounded-full bg-[rgba(0,0,0,0.2)] justify-center items-center`}>
-            <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
+      <View style={{ flex:1, backgroundColor:C.bg }}>
+        <View style={{ height:SCREEN_HEIGHT*0.35, backgroundColor:'#ECF5EB' }}>
+          <Image source={p.img} style={{ width:'100%', height:'100%' }} resizeMode="cover" />
+          <ScaleButton onPress={() => navigateTo('ProductsList')} style={{ position:'absolute', top:48, left:20, width:44, height:44, borderRadius:22, backgroundColor:'rgba(0,0,0,0.2)', justifyContent:'center', alignItems:'center' }}>
+            <Ionicons name="chevron-back" size={24} color={C.white} />
           </ScaleButton>
-
-          {/* Page Indicators */}
-          <View style={[tw`absolute bottom-6 flex-row gap-2`, { left: '50%', transform: [{ translateX: -18 }] }]}>
-            <View style={tw`w-2 h-2 rounded-full bg-white`} />
-            <View style={tw`w-2 h-2 rounded-full bg-[rgba(255,255,255,0.4)]`} />
-            <View style={tw`w-2 h-2 rounded-full bg-[rgba(255,255,255,0.4)]`} />
+          <View style={{ position:'absolute', bottom:24, flexDirection:'row', gap:8, left:'50%', transform:[{ translateX:-18 }] }}>
+            <View style={{ width:8, height:8, borderRadius:4, backgroundColor:C.white }} />
+            <View style={{ width:8, height:8, borderRadius:4, backgroundColor:'rgba(255,255,255,0.4)' }} />
+            <View style={{ width:8, height:8, borderRadius:4, backgroundColor:'rgba(255,255,255,0.4)' }} />
           </View>
         </View>
-
-        {/* Sliding card */}
-        <View style={tw`flex-1 bg-[#F6F5F5] rounded-t-[30px] -mt-5 pt-7.5 px-6`}>
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
-            <Text style={tw`text-[28px] font-bold text-[#2D0C57] mb-2`}>{product.name}</Text>
-            
-            <View style={tw`flex-row items-baseline mb-1`}>
-              <Text style={tw`text-[28px] font-bold text-[#2D0C57]`}>{product.price}</Text>
-              <Text style={tw`text-lg text-[#9586A8]`}> € / {product.unit}</Text>
+        <View style={{ flex:1, backgroundColor:C.bg, borderTopLeftRadius:30, borderTopRightRadius:30, marginTop:-5, paddingTop:30, paddingHorizontal:24 }}>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom:40 }}>
+            <Text style={{ fontSize:28, fontWeight:'bold', color:C.dark, marginBottom:8 }}>{p.name}</Text>
+            <View style={{ flexDirection:'row', alignItems:'baseline', marginBottom:4 }}>
+              <Text style={{ fontSize:28, fontWeight:'bold', color:C.dark }}>{p.price}</Text>
+              <Text style={{ fontSize:18, color:C.muted }}> € / {p.unit}</Text>
             </View>
-            <Text style={tw`text-[15px] text-[#0BCE83] font-semibold mb-5`}>{product.approx}</Text>
-
-            <Text style={tw`text-[20px] font-bold text-[#2D0C57] mb-2.5`}>{product.origin}</Text>
-            <Text style={tw`text-sm text-[#9586A8] leading-[22px] mb-6`}>{product.desc}</Text>
-
-            {/* Bottom Actions footer */}
-            <View style={tw`flex-row gap-4 mt-2.5`}>
-              <TouchableOpacity
-                style={[tw`w-14 h-14 border border-[#D9D0E3] rounded-lg bg-white justify-center items-center`, likedProducts[product.id] && tw`bg-[#FFE5EC] border-[#FF4D6D]`]}
-                onPress={() => toggleLike(product.id)}
-              >
-                <Ionicons 
-                  name={likedProducts[product.id] ? "heart" : "heart-outline"} 
-                  size={24} 
-                  color={likedProducts[product.id] ? "#ff4d6d" : "#9586A8"} 
-                />
+            <Text style={{ fontSize:15, color:C.green, fontWeight:'600', marginBottom:20 }}>{p.approx}</Text>
+            <Text style={{ fontSize:20, fontWeight:'bold', color:C.dark, marginBottom:10 }}>{p.origin}</Text>
+            <Text style={{ fontSize:14, color:C.muted, lineHeight:22, marginBottom:24 }}>{p.desc}</Text>
+            <View style={{ flexDirection:'row', gap:16, marginTop:10 }}>
+              <TouchableOpacity style={[s.iconBtnLg, likedProducts[p.id]&&s.iconBtnLiked]} onPress={() => toggleLike(p.id)}>
+                <Ionicons name={likedProducts[p.id]?'heart':'heart-outline'} size={24} color={likedProducts[p.id]?C.red:C.muted} />
               </TouchableOpacity>
-
-              <ScaleButton
-                style={tw`flex-1 h-14 bg-[#0BCE83] rounded-lg justify-center items-center flex-row`}
-                onPress={() => handleAddToCart(product.name)}
-              >
-                <Feather name="shopping-cart" size={20} color="#FFFFFF" style={tw`mr-2`} />
-                <Text style={tw`text-white text-[15px] font-semibold tracking-wider`}>ADD TO CART</Text>
+              <ScaleButton style={[s.btnGreen, { flex:1, flexDirection:'row', gap:8 }]} onPress={() => handleAddToCart(p.name)}>
+                <Feather name="shopping-cart" size={20} color={C.white} />
+                <Text style={s.btnGreenText}>ADD TO CART</Text>
               </ScaleButton>
             </View>
           </ScrollView>
@@ -711,489 +356,262 @@ export default function App() {
     );
   };
 
-  // 5. Checkout Screen
-  const renderCheckoutScreen = () => {
-    const cardMask = savedCardNumber ? savedCardNumber.split(' ') : ['4747'];
-    const lastFour = cardMask[cardMask.length - 1] || '4747';
-
+  // ─── Checkout ─────────────────────────────────────────────────────────────
+  const renderCheckout = () => {
+    const lastFour = savedCardNumber.split(' ').pop()||'4747';
     return (
-      <SafeAreaView style={tw`flex-1 bg-[#F6F5F5]`}>
-        <View style={tw`flex-1 px-5 justify-between`}>
-          {/* Header row */}
-          <View style={tw`flex-row items-center py-3.5 gap-4`}>
-            <ScaleButton onPress={() => navigateTo('ProductsList')} style={tw`w-11 h-11 justify-center items-center`}>
-              <Ionicons name="chevron-back" size={24} color="#2D0C57" />
-            </ScaleButton>
-            <Text style={tw`text-[22px] font-bold text-[#2D0C57]`}>Checkout</Text>
+      <SafeAreaView style={s.screen}>
+        <View style={s.screenInner}>
+          <View style={s.headerRow}>
+            <ScaleButton onPress={() => navigateTo('ProductsList')} style={s.backBtn}><Ionicons name="chevron-back" size={24} color={C.dark} /></ScaleButton>
+            <Text style={s.pageTitle2}>Checkout</Text>
           </View>
-
-          <ScrollView showsVerticalScrollIndicator={false} style={tw`flex-1 mt-3`}>
-            <View style={tw`gap-6 pb-6`}>
-              
-              {/* Payment Section */}
-              <View style={tw`gap-3`}>
-                <View style={tw`flex-row justify-between items-center`}>
-                  <Text style={tw`text-lg font-bold text-[#2D0C57]`}>Payment method</Text>
-                  <TouchableOpacity onPress={() => navigateTo('Payment')}>
-                    <Text style={tw`text-[#7203FF] text-sm font-bold tracking-wider`}>CHANGE</Text>
-                  </TouchableOpacity>
+          <ScrollView showsVerticalScrollIndicator={false} style={{ flex:1, marginTop:12 }}>
+            <View style={{ gap:24, paddingBottom:24 }}>
+              <View style={{ gap:12 }}>
+                <View style={{ flexDirection:'row', justifyContent:'space-between', alignItems:'center' }}>
+                  <Text style={s.sectionTitle}>Payment method</Text>
+                  <TouchableOpacity onPress={() => navigateTo('Payment')}><Text style={s.changeBtn}>CHANGE</Text></TouchableOpacity>
                 </View>
-                <View style={tw`flex-row items-center py-1`}>
-                  <Ionicons name="card-outline" size={24} color="#2D0C57" style={tw`mr-4`} />
-                  <Text style={tw`text-[15px] text-[#9586A8]`}>**** **** **** {lastFour}</Text>
+                <View style={{ flexDirection:'row', alignItems:'center', paddingVertical:4 }}>
+                  <Ionicons name="card-outline" size={24} color={C.dark} style={{ marginRight:16 }} />
+                  <Text style={{ fontSize:15, color:C.muted }}>**** **** **** {lastFour}</Text>
                 </View>
               </View>
-
-              {/* Address Section */}
-              <View style={tw`gap-3`}>
-                <View style={tw`flex-row justify-between items-center`}>
-                  <Text style={tw`text-lg font-bold text-[#2D0C57]`}>Delivery address</Text>
-                  <TouchableOpacity onPress={() => Alert.alert('Adresse', 'Modification indisponible dans la maquette.')}>
-                    <Text style={tw`text-[#7203FF] text-sm font-bold tracking-wider`}>CHANGE</Text>
-                  </TouchableOpacity>
+              <View style={{ gap:12 }}>
+                <View style={{ flexDirection:'row', justifyContent:'space-between', alignItems:'center' }}>
+                  <Text style={s.sectionTitle}>Delivery address</Text>
+                  <TouchableOpacity onPress={() => Alert.alert('Adresse','Modification indisponible dans la maquette.')}><Text style={s.changeBtn}>CHANGE</Text></TouchableOpacity>
                 </View>
-                <View style={tw`flex-row items-center py-1`}>
-                  <Ionicons name="home-outline" size={24} color="#2D0C57" style={tw`mr-4 self-start mt-0.5`} />
-                  <View style={tw`flex-1`}>
-                    <Text style={tw`text-[15px] font-semibold text-[#2D0C57] mb-0.5`}>Alexandra Smith</Text>
-                    <Text style={tw`text-sm text-[#9586A8]`}>Cēsu 31 k-2 9.st, SIA Chili</Text>
-                    <Text style={tw`text-sm text-[#9586A8]`}>Rīga, LV-1012, Latvia</Text>
+                <View style={{ flexDirection:'row', alignItems:'flex-start', paddingVertical:4 }}>
+                  <Ionicons name="home-outline" size={24} color={C.dark} style={{ marginRight:16, marginTop:2 }} />
+                  <View>
+                    <Text style={{ fontSize:15, fontWeight:'600', color:C.dark, marginBottom:2 }}>Alexandra Smith</Text>
+                    <Text style={{ fontSize:14, color:C.muted }}>Cēsu 31 k-2 9.st, SIA Chili</Text>
+                    <Text style={{ fontSize:14, color:C.muted }}>Rīga, LV-1012, Latvia</Text>
                   </View>
                 </View>
               </View>
-
-              {/* Delivery Options Section */}
-              <View style={tw`gap-3`}>
-                <View style={tw`flex-row justify-between items-center`}>
-                  <Text style={tw`text-lg font-bold text-[#2D0C57]`}>Delivery options</Text>
-                  <TouchableOpacity onPress={() => Alert.alert('Livraison', 'Option de livraison changée.')}>
-                    <Text style={tw`text-[#7203FF] text-sm font-bold tracking-wider`}>CHANGE</Text>
-                  </TouchableOpacity>
+              <View style={{ gap:12 }}>
+                <View style={{ flexDirection:'row', justifyContent:'space-between', alignItems:'center' }}>
+                  <Text style={s.sectionTitle}>Delivery options</Text>
+                  <TouchableOpacity onPress={() => Alert.alert('Livraison','Option changée.')}><Text style={s.changeBtn}>CHANGE</Text></TouchableOpacity>
                 </View>
-
-                {/* Delivery options list */}
-                <View style={tw`gap-3`}>
-                  {/* Option 1: Pickup */}
-                  <ScaleButton
-                    style={tw`w-full bg-transparent`}
-                    onPress={() => setDeliveryOption('pickup')}
-                  >
-                    <View style={tw`flex-row items-center w-full py-1.5`}>
-                      <Ionicons name="location-outline" size={22} color={deliveryOption === 'pickup' ? '#2D0C57' : '#9586A8'} style={tw`mr-3`} />
-                      <Text style={[tw`flex-1 text-[15px] text-[#9586A8]`, deliveryOption === 'pickup' && tw`text-[#2D0C57] font-semibold`]}>I'll pick it up myself</Text>
-                      {deliveryOption === 'pickup' && <Ionicons name="checkmark" size={20} color="#7203FF" />}
+                {[{ id:'pickup', icon:'location-outline', label:"I'll pick it up myself", lib:'ion' },
+                  { id:'courier', icon:'truck-delivery-outline', label:'By courier', lib:'mat' },
+                  { id:'drone', icon:'drone', label:'By drone', lib:'mat' }].map(opt => (
+                  <ScaleButton key={opt.id} style={{ width:'100%' }} onPress={() => setDeliveryOption(opt.id)}>
+                    <View style={{ flexDirection:'row', alignItems:'center', paddingVertical:6 }}>
+                      {opt.lib==='ion'
+                        ? <Ionicons name={opt.icon} size={22} color={deliveryOption===opt.id?C.dark:C.muted} style={{ marginRight:12 }} />
+                        : <MaterialCommunityIcons name={opt.icon} size={22} color={deliveryOption===opt.id?C.dark:C.muted} style={{ marginRight:12 }} />}
+                      <Text style={{ flex:1, fontSize:15, color:deliveryOption===opt.id?C.dark:C.muted, fontWeight:deliveryOption===opt.id?'600':'400' }}>{opt.label}</Text>
+                      {deliveryOption===opt.id && <Ionicons name="checkmark" size={20} color={C.purple} />}
                     </View>
                   </ScaleButton>
-
-                  {/* Option 2: Courier */}
-                  <ScaleButton
-                    style={tw`w-full bg-transparent`}
-                    onPress={() => setDeliveryOption('courier')}
-                  >
-                    <View style={tw`flex-row items-center w-full py-1.5`}>
-                      <MaterialCommunityIcons name="truck-delivery-outline" size={22} color={deliveryOption === 'courier' ? '#2D0C57' : '#9586A8'} style={tw`mr-3`} />
-                      <Text style={[tw`flex-1 text-[15px] text-[#9586A8]`, deliveryOption === 'courier' && tw`text-[#2D0C57] font-semibold`]}>By courier</Text>
-                      {deliveryOption === 'courier' && <Ionicons name="checkmark" size={20} color="#7203FF" />}
-                    </View>
-                  </ScaleButton>
-
-                  {/* Option 3: Drone */}
-                  <ScaleButton
-                    style={tw`w-full bg-transparent`}
-                    onPress={() => setDeliveryOption('drone')}
-                  >
-                    <View style={tw`flex-row items-center w-full py-1.5`}>
-                      <MaterialCommunityIcons name="drone" size={22} color={deliveryOption === 'drone' ? '#2D0C57' : '#9586A8'} style={tw`mr-3`} />
-                      <Text style={[tw`flex-1 text-[15px] text-[#9586A8]`, deliveryOption === 'drone' && tw`text-[#2D0C57] font-semibold`]}>By drone</Text>
-                      {deliveryOption === 'drone' && <Ionicons name="checkmark" size={20} color="#7203FF" />}
-                    </View>
-                  </ScaleButton>
-                </View>
+                ))}
               </View>
-
-              {/* Toggle contactless */}
-              <View style={tw`flex-row justify-between items-center mt-2.5`}>
-                <Text style={tw`text-lg font-bold text-[#2D0C57]`}>Non-contact-delivery</Text>
-                <Switch
-                  trackColor={{ false: '#E2E2E2', true: '#E5E0F2' }}
-                  thumbColor={nonContact ? '#7203FF' : '#FFFFFF'}
-                  ios_backgroundColor="#E2E2E2"
-                  onValueChange={setNonContact}
-                  value={nonContact}
-                />
+              <View style={{ flexDirection:'row', justifyContent:'space-between', alignItems:'center', marginTop:10 }}>
+                <Text style={s.sectionTitle}>Non-contact delivery</Text>
+                <Switch trackColor={{ false:'#E2E2E2', true:C.purpleLight }} thumbColor={nonContact?C.purple:C.white} ios_backgroundColor="#E2E2E2" onValueChange={setNonContact} value={nonContact} />
               </View>
-
             </View>
           </ScrollView>
-
-          {/* Bottom Tab Bar */}
           {renderBottomTabBar('cart')}
         </View>
       </SafeAreaView>
     );
   };
 
-  // 6. Payment Screen
-  const renderPaymentScreen = () => {
-    return (
-      <SafeAreaView style={tw`flex-1 bg-[#F6F5F5]`}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={tw`flex-1`}
-        >
-          <View style={tw`flex-1 px-5 justify-between`}>
-            {/* Header row */}
-            <View style={tw`flex-row items-center py-3.5 gap-4`}>
-              <ScaleButton onPress={() => navigateTo('Checkout')} style={tw`w-11 h-11 justify-center items-center`}>
-                <Ionicons name="chevron-back" size={24} color="#2D0C57" />
-              </ScaleButton>
-              <Text style={tw`text-[22px] font-bold text-[#2D0C57]`}>Credit / Debit card</Text>
-            </View>
-
-            <ScrollView showsVerticalScrollIndicator={false} style={tw`flex-1 mt-3`}>
-              
-              {/* Credit card graphic preview */}
-              <View style={tw`w-full h-[190px] mb-2.5`}>
-                <View style={tw`w-full h-full rounded-2xl bg-[#7203FF] p-6 justify-between relative overflow-hidden`}>
-                  <View style={[tw`absolute w-[300px] h-[300px] rounded-full bg-[rgba(255,255,255,0.05)]`, { top: -150, right: -50 }]} />
-                  <View style={[tw`absolute w-[300px] h-[300px] rounded-full bg-[rgba(255,255,255,0.03)]`, { bottom: -150, left: -50 }]} />
-                  
-                  <View style={tw`flex-row justify-between items-center`}>
-                    {/* Gold chip mockup */}
-                    <View style={tw`w-9.5 h-7 rounded bg-[#FFB63D] relative overflow-hidden`}>
-                      <View style={tw`absolute top-1/2 w-full h-[1px] bg-[rgba(0,0,0,0.15)]`} />
-                      <View style={tw`absolute left-1/2 h-full w-[1px] bg-[rgba(0,0,0,0.15)]`} />
-                    </View>
-
-                    {/* Mastercard circles */}
-                    <View style={tw`relative w-11 h-7 justify-center`}>
-                      <View style={[tw`w-6 h-6 rounded-full absolute`, { backgroundColor: '#EB001B', zIndex: 2 }]} />
-                      <View style={[tw`w-6 h-6 rounded-full absolute`, { backgroundColor: '#F79E1B', right: 0, opacity: 0.85 }]} />
-                    </View>
-                  </View>
-
-                  <Text style={[tw`text-white text-xl font-bold tracking-widest my-3.5`, { fontFamily: Platform.OS === 'ios' ? 'Courier New' : 'monospace' }]}>
-                    {cardNumber || '4747 4747 4747 4747'}
-                  </Text>
-
-                  <View style={tw`flex-row justify-between`}>
-                    <View>
-                      <Text style={tw`text-[8px] text-[rgba(255,255,255,0.6)] tracking-wider mb-0.5`}>CARD HOLDER</Text>
-                      <Text style={tw`text-xs font-semibold text-white`}>{cardHolder.toUpperCase() || 'ALEXANDRA SMITH'}</Text>
-                    </View>
-                    <View style={tw`items-end`}>
-                      <Text style={tw`text-[8px] text-[rgba(255,255,255,0.6)] tracking-wider mb-0.5`}>EXPIRES</Text>
-                      <Text style={tw`text-xs font-semibold text-white`}>{cardExpiry || '07/21'}</Text>
-                    </View>
-                  </View>
-                </View>
-              </View>
-
-              {/* Photo Card Scanner Button */}
-              <ScaleButton 
-                style={tw`h-14 border border-dashed border-[#D9D0E3] bg-white rounded-lg justify-center items-center mb-4`}
-                onPress={handleCameraScan}
-              >
-                <Feather name="camera" size={24} color="#9586A8" />
-              </ScaleButton>
-
-              {/* Card input forms */}
-              <View style={tw`gap-4`}>
-                
-                {/* Holder Name */}
-                <View style={tw`gap-2`}>
-                  <Text style={tw`text-sm font-medium text-[#9586A8]`}>Name on card</Text>
-                  <TextInput
-                    style={tw`h-12 rounded-lg border border-[#D9D0E3] bg-white px-4 text-[15px] text-[#2D0C57]`}
-                    placeholder="Alexandra Smith"
-                    placeholderTextColor="#9586A8"
-                    value={cardHolder}
-                    onChangeText={setCardHolder}
-                  />
-                </View>
-
-                {/* Card Number */}
-                <View style={tw`gap-2`}>
-                  <Text style={tw`text-sm font-medium text-[#9586A8]`}>Card number</Text>
-                  <View style={tw`flex-row items-center bg-white rounded-lg border border-[#D9D0E3] h-12`}>
-                    <TextInput
-                      style={tw`flex-1 h-full px-4 text-[15px] text-[#2D0C57]`}
-                      placeholder="4747 4747 4747 4747"
-                      placeholderTextColor="#9586A8"
-                      keyboardType="numeric"
-                      value={cardNumber}
-                      onChangeText={handleCardNumberChange}
-                    />
-                    <View style={[tw`relative w-11 h-7 justify-center`, { width: 30, height: 18, marginRight: 12 }]}>
-                      <View style={[tw`w-6 h-6 rounded-full absolute`, { width: 14, height: 14, backgroundColor: '#EB001B', zIndex: 2 }]} />
-                      <View style={[tw`w-6 h-6 rounded-full absolute`, { width: 14, height: 14, backgroundColor: '#F79E1B', right: 0, opacity: 0.85 }]} />
-                    </View>
-                  </View>
-                </View>
-
-                {/* Expiry & CVC */}
-                <View style={tw`flex-row gap-4`}>
-                  <View style={[tw`gap-2`, { flex: 1.2 }]}>
-                    <Text style={tw`text-sm font-medium text-[#9586A8]`}>Expiry date</Text>
-                    <TextInput
-                      style={tw`h-12 rounded-lg border border-[#D9D0E3] bg-white px-4 text-[15px] text-[#2D0C57]`}
-                      placeholder="MM/YY"
-                      placeholderTextColor="#9586A8"
-                      keyboardType="numeric"
-                      value={cardExpiry}
-                      onChangeText={handleExpiryChange}
-                    />
-                  </View>
-
-                  <View style={[tw`gap-2`, { flex: 1 }]}>
-                    <Text style={tw`text-sm font-medium text-[#9586A8]`}>CVC</Text>
-                    <View style={tw`flex-row items-center bg-white rounded-lg border border-[#D9D0E3] h-12`}>
-                      <TextInput
-                        style={tw`flex-1 h-full px-4 text-[15px] text-[#2D0C57]`}
-                        placeholder="123"
-                        placeholderTextColor="#9586A8"
-                        keyboardType="numeric"
-                        secureTextEntry={true}
-                        value={cardCvc}
-                        onChangeText={handleCvcChange}
-                      />
-                      <Feather name="lock" size={16} color="#9586A8" style={tw`mr-3`} />
-                    </View>
-                  </View>
-                </View>
-
-                {/* Button Save */}
-                <ScaleButton 
-                  style={tw`w-full h-14 bg-[#0BCE83] rounded-lg justify-center items-center mt-3 mb-10`}
-                  onPress={savePaymentCard}
-                >
-                  <Text style={tw`text-white text-[15px] font-semibold tracking-wider`}>USE THIS CARD</Text>
-                </ScaleButton>
-
-              </View>
-            </ScrollView>
+  // ─── Payment ──────────────────────────────────────────────────────────────
+  const renderPayment = () => (
+    <SafeAreaView style={s.screen}>
+      <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':'height'} style={{ flex:1 }}>
+        <View style={s.screenInner}>
+          <View style={s.headerRow}>
+            <ScaleButton onPress={() => navigateTo('Checkout')} style={s.backBtn}><Ionicons name="chevron-back" size={24} color={C.dark} /></ScaleButton>
+            <Text style={s.pageTitle2}>Credit / Debit card</Text>
           </View>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
-    );
-  };
-
-  // 7. Profile Screen
-  const renderProfileScreen = () => {
-    const cardMask = savedCardNumber ? savedCardNumber.split(' ') : ['4747'];
-    const lastFour = cardMask[cardMask.length - 1] || '4747';
-
-    return (
-      <SafeAreaView style={tw`flex-1 bg-[#F6F5F5]`}>
-        <View style={tw`flex-1 px-5 justify-between`}>
-          <ScrollView showsVerticalScrollIndicator={false} style={tw`flex-1`}>
-            
-            {/* Profile Header card */}
-            <View style={tw`items-center py-7.5 border-b border-[#D9D0E3] mb-5`}>
-              <View style={tw`w-[90px] h-[90px] rounded-full bg-[#E5E0F2] justify-center items-center mb-4 border-2 border-white shadow-md`}>
-                <Text style={tw`text-[32px] font-bold text-[#7203FF]`}>AS</Text>
+          <ScrollView showsVerticalScrollIndicator={false} style={{ flex:1, marginTop:12 }}>
+            {/* Card visual */}
+            <View style={{ width:'100%', height:190, marginBottom:10 }}>
+              <View style={{ flex:1, borderRadius:16, backgroundColor:C.purple, padding:24, justifyContent:'space-between', overflow:'hidden' }}>
+                <View style={{ position:'absolute', width:300, height:300, borderRadius:150, backgroundColor:'rgba(255,255,255,0.05)', top:-150, right:-50 }} />
+                <View style={{ flexDirection:'row', justifyContent:'space-between', alignItems:'center' }}>
+                  <View style={{ width:38, height:28, borderRadius:4, backgroundColor:'#FFB63D' }} />
+                  <View style={{ position:'relative', width:44, height:28 }}>
+                    <View style={{ position:'absolute', width:24, height:24, borderRadius:12, backgroundColor:'#EB001B', zIndex:2 }} />
+                    <View style={{ position:'absolute', width:24, height:24, borderRadius:12, backgroundColor:'#F79E1B', right:0, opacity:0.85 }} />
+                  </View>
+                </View>
+                <Text style={{ color:C.white, fontSize:18, fontWeight:'bold', letterSpacing:4, fontFamily:Platform.OS==='ios'?'Courier New':'monospace', marginVertical:14 }}>{cardNumber||'4747 4747 4747 4747'}</Text>
+                <View style={{ flexDirection:'row', justifyContent:'space-between' }}>
+                  <View>
+                    <Text style={{ fontSize:8, color:'rgba(255,255,255,0.6)', letterSpacing:1, marginBottom:2 }}>CARD HOLDER</Text>
+                    <Text style={{ fontSize:12, fontWeight:'600', color:C.white }}>{cardHolder.toUpperCase()}</Text>
+                  </View>
+                  <View style={{ alignItems:'flex-end' }}>
+                    <Text style={{ fontSize:8, color:'rgba(255,255,255,0.6)', letterSpacing:1, marginBottom:2 }}>EXPIRES</Text>
+                    <Text style={{ fontSize:12, fontWeight:'600', color:C.white }}>{cardExpiry}</Text>
+                  </View>
+                </View>
               </View>
-              <Text style={tw`text-[22px] font-bold text-[#2D0C57] mb-1`}>{cardHolder}</Text>
-              <Text style={tw`text-sm text-[#9586A8]`}>alexandra.smith@example.com</Text>
             </View>
-
-            {/* Profile menu list */}
-            <View style={tw`bg-white rounded-xl px-4 shadow-sm mb-7.5`}>
-              {/* Option: Orders */}
-              <ScaleButton 
-                style={tw`w-full bg-transparent`} 
-                onPress={() => Alert.alert('Commandes', 'Aucune commande passée pour le moment.')}
-              >
-                <View style={tw`flex-row items-center w-full py-4 border-b border-[#F6F5F5]`}>
-                  <Ionicons name="receipt-outline" size={22} color="#2D0C57" />
-                  <Text style={tw`text-[15px] font-semibold text-[#2D0C57] ml-3.5`}>My Orders</Text>
-                  <Ionicons name="chevron-forward" size={18} color="#9586A8" style={tw`ml-auto`} />
-                </View>
-              </ScaleButton>
-
-              {/* Option: Address */}
-              <ScaleButton 
-                style={tw`w-full bg-transparent`} 
-                onPress={() => Alert.alert('Adresse de livraison', 'Cēsu 31 k-2 9.st, SIA Chili, Rīga, LV-1012, Latvia')}
-              >
-                <View style={tw`flex-row items-center w-full py-4 border-b border-[#F6F5F5]`}>
-                  <Ionicons name="location-outline" size={22} color="#2D0C57" />
-                  <Text style={tw`text-[15px] font-semibold text-[#2D0C57] ml-3.5`}>Delivery Addresses</Text>
-                  <Ionicons name="chevron-forward" size={18} color="#9586A8" style={tw`ml-auto`} />
-                </View>
-              </ScaleButton>
-
-              {/* Option: Card */}
-              <ScaleButton 
-                style={tw`w-full bg-transparent`} 
-                onPress={() => navigateTo('Payment')}
-              >
-                <View style={tw`flex-row items-center w-full py-4 border-b border-[#F6F5F5]`}>
-                  <Ionicons name="card-outline" size={22} color="#2D0C57" />
-                  <Text style={tw`text-[15px] font-semibold text-[#2D0C57] ml-3.5`}>Payment Method (**** {lastFour})</Text>
-                  <Ionicons name="chevron-forward" size={18} color="#9586A8" style={tw`ml-auto`} />
-                </View>
-              </ScaleButton>
-
-              {/* Option: Notifications */}
-              <View style={tw`flex-row items-center justify-between py-4 border-b border-[#F6F5F5]`}>
-                <View style={tw`flex-row items-center gap-3.5`}>
-                  <Ionicons name="notifications-outline" size={22} color="#2D0C57" />
-                  <Text style={tw`text-[15px] font-semibold text-[#2D0C57]`}>Enable Notifications</Text>
-                </View>
-                <Switch
-                  trackColor={{ false: '#E2E2E2', true: '#E5E0F2' }}
-                  thumbColor={nonContact ? '#7203FF' : '#FFFFFF'}
-                  ios_backgroundColor="#E2E2E2"
-                  onValueChange={setNonContact}
-                  value={nonContact}
-                />
-              </View>
-
-              {/* Option: Settings */}
-              <ScaleButton 
-                style={tw`w-full bg-transparent`} 
-                onPress={() => Alert.alert('Paramètres', 'Paramètres de l\'application (Maquette)')}
-              >
-                <View style={tw`flex-row items-center w-full py-4 border-b border-[#F6F5F5]`}>
-                  <Ionicons name="settings-outline" size={22} color="#2D0C57" />
-                  <Text style={tw`text-[15px] font-semibold text-[#2D0C57] ml-3.5`}>Settings</Text>
-                  <Ionicons name="chevron-forward" size={18} color="#9586A8" style={tw`ml-auto`} />
-                </View>
-              </ScaleButton>
-            </View>
-
-            {/* Logout button */}
-            <ScaleButton 
-              style={tw`w-full h-[52px] mb-10`} 
-              onPress={() => {
-                Alert.alert(
-                  'Déconnexion', 
-                  'Voulez-vous réinitialiser l\'application ?',
-                  [
-                    { text: 'Annuler', style: 'cancel' },
-                    { text: 'Réinitialiser', onPress: () => {
-                      setCartCount(0);
-                      setCardHolder('Alexandra Smith');
-                      setCardNumber('4747 4747 4747 4747');
-                      setCardExpiry('07/21');
-                      setCardCvc('474');
-                      setSavedCardNumber('4747 4747 4747 4747');
-                      navigateTo('Splash');
-                    }}
-                  ]
-                );
-              }}
-            >
-              <Text style={tw`text-[#FF4D6D] text-[15px] font-bold border-2 border-[#FF4D6D] rounded-lg w-full h-full text-center leading-[48px]`}>Log Out</Text>
+            <ScaleButton style={s.cameraScan} onPress={() => { setCardHolder('Alexandra Smith'); setCardNumber('4747 4747 4747 4747'); setCardExpiry('07/21'); setCardCvc('474'); Alert.alert('Scan','Informations pré-remplies.'); }}>
+              <Feather name="camera" size={24} color={C.muted} />
             </ScaleButton>
-
+            <View style={{ gap:16 }}>
+              <View style={{ gap:8 }}>
+                <Text style={s.inputLabel}>Name on card</Text>
+                <TextInput style={s.input} placeholder="Alexandra Smith" placeholderTextColor={C.muted} value={cardHolder} onChangeText={setCardHolder} />
+              </View>
+              <View style={{ gap:8 }}>
+                <Text style={s.inputLabel}>Card number</Text>
+                <View style={[s.input, { flexDirection:'row', alignItems:'center', paddingHorizontal:0 }]}>
+                  <TextInput style={{ flex:1, height:'100%', paddingHorizontal:16, fontSize:15, color:C.dark }} placeholder="4747 4747 4747 4747" placeholderTextColor={C.muted} keyboardType="numeric" value={cardNumber} onChangeText={handleCardNumberChange} />
+                  <View style={{ position:'relative', width:30, height:18, marginRight:12 }}>
+                    <View style={{ position:'absolute', width:14, height:14, borderRadius:7, backgroundColor:'#EB001B', zIndex:2 }} />
+                    <View style={{ position:'absolute', width:14, height:14, borderRadius:7, backgroundColor:'#F79E1B', right:0, opacity:0.85 }} />
+                  </View>
+                </View>
+              </View>
+              <View style={{ flexDirection:'row', gap:16 }}>
+                <View style={{ flex:1.2, gap:8 }}>
+                  <Text style={s.inputLabel}>Expiry date</Text>
+                  <TextInput style={s.input} placeholder="MM/YY" placeholderTextColor={C.muted} keyboardType="numeric" value={cardExpiry} onChangeText={handleExpiryChange} />
+                </View>
+                <View style={{ flex:1, gap:8 }}>
+                  <Text style={s.inputLabel}>CVC</Text>
+                  <View style={[s.input, { flexDirection:'row', alignItems:'center', paddingHorizontal:0 }]}>
+                    <TextInput style={{ flex:1, height:'100%', paddingHorizontal:16, fontSize:15, color:C.dark }} placeholder="123" placeholderTextColor={C.muted} keyboardType="numeric" secureTextEntry value={cardCvc} onChangeText={handleCvcChange} />
+                    <Feather name="lock" size={16} color={C.muted} style={{ marginRight:12 }} />
+                  </View>
+                </View>
+              </View>
+              <ScaleButton style={[s.btnGreen, { marginTop:12, marginBottom:40 }]} onPress={savePaymentCard}>
+                <Text style={s.btnGreenText}>USE THIS CARD</Text>
+              </ScaleButton>
+            </View>
           </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
 
-          {/* Bottom Tab Bar */}
+  // ─── Profile ──────────────────────────────────────────────────────────────
+  const renderProfile = () => {
+    const lastFour = savedCardNumber.split(' ').pop()||'4747';
+    const menuItems = [
+      { icon:'receipt-outline', label:'My Orders', action:() => Alert.alert('Commandes','Aucune commande passée.') },
+      { icon:'location-outline', label:'Delivery Addresses', action:() => Alert.alert('Adresse','Cēsu 31 k-2 9.st, SIA Chili, Rīga, LV-1012, Latvia') },
+      { icon:'card-outline', label:`Payment Method (**** ${lastFour})`, action:() => navigateTo('Payment') },
+      { icon:'settings-outline', label:'Settings', action:() => Alert.alert('Paramètres','Paramètres de l\'application') },
+    ];
+    return (
+      <SafeAreaView style={s.screen}>
+        <View style={s.screenInner}>
+          <ScrollView showsVerticalScrollIndicator={false} style={{ flex:1 }}>
+            <View style={{ alignItems:'center', paddingVertical:30, borderBottomWidth:1, borderBottomColor:C.border, marginBottom:20 }}>
+              <View style={{ width:90, height:90, borderRadius:45, backgroundColor:C.purpleLight, justifyContent:'center', alignItems:'center', marginBottom:16, borderWidth:2, borderColor:C.white }}>
+                <Text style={{ fontSize:32, fontWeight:'bold', color:C.purple }}>AS</Text>
+              </View>
+              <Text style={{ fontSize:22, fontWeight:'bold', color:C.dark, marginBottom:4 }}>{cardHolder}</Text>
+              <Text style={{ fontSize:14, color:C.muted }}>alexandra.smith@example.com</Text>
+            </View>
+            <View style={{ backgroundColor:C.white, borderRadius:12, paddingHorizontal:16, marginBottom:30 }}>
+              {menuItems.map((item, idx) => (
+                <ScaleButton key={item.label} style={{ width:'100%' }} onPress={item.action}>
+                  <View style={{ flexDirection:'row', alignItems:'center', paddingVertical:16, borderBottomWidth:idx<menuItems.length-1?1:0, borderBottomColor:C.bg }}>
+                    <Ionicons name={item.icon} size={22} color={C.dark} />
+                    <Text style={{ flex:1, fontSize:15, fontWeight:'600', color:C.dark, marginLeft:14 }}>{item.label}</Text>
+                    <Ionicons name="chevron-forward" size={18} color={C.muted} />
+                  </View>
+                </ScaleButton>
+              ))}
+              <View style={{ flexDirection:'row', alignItems:'center', justifyContent:'space-between', paddingVertical:16 }}>
+                <View style={{ flexDirection:'row', alignItems:'center' }}>
+                  <Ionicons name="notifications-outline" size={22} color={C.dark} />
+                  <Text style={{ fontSize:15, fontWeight:'600', color:C.dark, marginLeft:14 }}>Enable Notifications</Text>
+                </View>
+                <Switch trackColor={{ false:'#E2E2E2', true:C.purpleLight }} thumbColor={nonContact?C.purple:C.white} ios_backgroundColor="#E2E2E2" onValueChange={setNonContact} value={nonContact} />
+              </View>
+            </View>
+            <ScaleButton style={s.logoutBtn} onPress={() => Alert.alert('Déconnexion','Réinitialiser ?',[{ text:'Annuler', style:'cancel' },{ text:'Réinitialiser', onPress:() => { setCartCount(0); setCardHolder('Alexandra Smith'); setCardNumber('4747 4747 4747 4747'); setCardExpiry('07/21'); setCardCvc('474'); setSavedCardNumber('4747 4747 4747 4747'); navigateTo('Splash'); } }])}>
+              <Text style={{ color:C.red, fontSize:15, fontWeight:'bold' }}>Log Out</Text>
+            </ScaleButton>
+          </ScrollView>
           {renderBottomTabBar('profile')}
         </View>
       </SafeAreaView>
     );
   };
 
-  // Bottom Navigation Bar rendering helper
-  const renderBottomTabBar = (activeTab) => {
-    return (
-      <View style={tw`h-[60px] bg-white border-t border-[#D9D0E3] flex-row justify-around items-center -mx-5 pb-0`}>
-        <ScaleButton
-          style={tw`w-[60px] h-full justify-center items-center`}
-          onPress={() => {
-            if (currentScreen !== 'Categories' && currentScreen !== 'ProductsList') {
-              navigateTo('Categories');
-            }
-          }}
-        >
-          <Ionicons 
-            name={activeTab === 'categories' ? "grid" : "grid-outline"} 
-            size={24} 
-            color={activeTab === 'categories' ? "#7203FF" : "#9586A8"} 
-          />
-        </ScaleButton>
-
-        <ScaleButton
-          style={tw`w-[60px] h-full justify-center items-center`}
-          onPress={() => navigateTo('Checkout')}
-        >
-          <View style={tw`relative justify-center items-center w-11 h-11`}>
-            <Ionicons 
-              name={activeTab === 'cart' ? "cart" : "cart-outline"} 
-              size={24} 
-              color={activeTab === 'cart' ? "#7203FF" : "#9586A8"} 
-            />
-            {cartCount > 0 && (
-              <Animated.View style={[tw`absolute top-0.5 right-0.5 bg-[#0BCE83] min-w-[18px] h-[18px] rounded-full justify-center items-center border-2 border-white px-0.5`, { transform: [{ scale: badgeScale }] }]}>
-                <Text style={tw`text-white text-[9px] font-bold`}>{cartCount}</Text>
-              </Animated.View>
-            )}
-          </View>
-        </ScaleButton>
-
-        <ScaleButton
-          style={tw`w-[60px] h-full justify-center items-center`}
-          onPress={() => navigateTo('Profile')}
-        >
-          <Ionicons 
-            name={activeTab === 'profile' ? "person" : "person-outline"} 
-            size={24} 
-            color={activeTab === 'profile' ? "#7203FF" : "#9586A8"} 
-          />
-        </ScaleButton>
-      </View>
-    );
+  const renderScreen = () => {
+    switch(currentScreen) {
+      case 'Splash': return renderSplash();
+      case 'Categories': return renderCategories();
+      case 'ProductsList': return renderProductsList();
+      case 'ItemDetail': return renderItemDetail();
+      case 'Checkout': return renderCheckout();
+      case 'Payment': return renderPayment();
+      case 'Profile': return renderProfile();
+      default: return renderSplash();
+    }
   };
 
   return (
-    <View style={tw`flex-1 bg-[#F6F5F5]`}>
-      <StatusBar barStyle={currentScreen === 'Splash' ? 'light-content' : 'dark-content'} />
-      
-      {/* Animated layout wrapper for screen transitions */}
-      <Animated.View style={{ flex: 1, opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
+    <View style={{ flex:1, backgroundColor:C.bg }}>
+      <StatusBar barStyle={currentScreen==='Splash'?'light-content':'dark-content'} />
+      <Animated.View style={{ flex:1, opacity:fadeAnim, transform:[{ translateY:slideAnim }] }}>
         {renderScreen()}
       </Animated.View>
-
-      {/* Welcome & Confetti Overlay */}
       {showWelcome && (
-        <Animated.View style={[tw`absolute top-0 left-0 right-0 bottom-0 bg-[rgba(45,12,87,0.45)] justify-center items-center z-[9999]`, { opacity: welcomeFade }]}>
-          {/* Confetti particles */}
+        <Animated.View style={[{ position:'absolute', top:0, left:0, right:0, bottom:0, backgroundColor:'rgba(45,12,87,0.45)', justifyContent:'center', alignItems:'center', zIndex:9999 }, { opacity:welcomeFade }]}>
           {confettiParticles.map((p, idx) => (
-            <Animated.View
-              key={idx}
-              style={[
-                tw`absolute`,
-                {
-                  left: p.x,
-                  top: p.y,
-                  width: p.size,
-                  height: p.size,
-                  borderRadius: p.shape === 'circle' ? p.size / 2 : 2,
-                  backgroundColor: p.color,
-                  transform: [
-                    { rotate: p.rot.interpolate({ inputRange: [-360, 360], outputRange: ['-360deg', '360deg'] }) },
-                    { rotateX: `${p.tilt}deg` }
-                  ]
-                }
-              ]}
-            />
+            <Animated.View key={idx} style={[{ position:'absolute', width:p.size, height:p.size, borderRadius:p.shape==='circle'?p.size/2:2, backgroundColor:p.color, left: p.startX, top: p.startY }, { transform:[{ translateX:p.tx }, { translateY:p.ty }, { rotate:p.rot.interpolate({ inputRange:[-360,360], outputRange:['-360deg','360deg'] }) }] }]} />
           ))}
-
-          {/* Welcome Card */}
-          <Animated.View style={[tw`bg-white rounded-3xl p-7.5 w-[85%] items-center shadow-2xl`, { transform: [{ scale: welcomeScale }] }]}>
-            <View style={tw`w-18 h-18 rounded-full bg-[#E5E0F2] justify-center items-center mb-5`}>
-              <Ionicons name="sparkles" size={32} color="#7203FF" />
+          <Animated.View style={[{ backgroundColor:C.white, borderRadius:24, padding:30, width:'85%', alignItems:'center' }, { transform:[{ scale:welcomeScale }] }]}>
+            <View style={{ width:72, height:72, borderRadius:36, backgroundColor:C.purpleLight, justifyContent:'center', alignItems:'center', marginBottom:20 }}>
+              <Ionicons name="sparkles" size={32} color={C.purple} />
             </View>
-            <Text style={tw`text-[24px] font-bold text-[#2D0C57] mb-2.5 text-center`}>Bienvenue ! 🌟</Text>
-            <Text style={tw`text-[15px] text-[#9586A8] leading-[22px] text-center`}>
-              Bienvenue chez Grocery Express. Vos produits frais livrés en un instant !
-            </Text>
+            <Text style={{ fontSize:24, fontWeight:'bold', color:C.dark, marginBottom:10, textAlign:'center' }}>Bienvenue ! 🌟</Text>
+            <Text style={{ fontSize:15, color:C.muted, lineHeight:22, textAlign:'center' }}>Bienvenue chez Grocery Express. Vos produits frais livrés en un instant !</Text>
           </Animated.View>
         </Animated.View>
       )}
     </View>
   );
 }
+
+const s = StyleSheet.create({
+  screen: { flex:1, backgroundColor:C.bg },
+  screenInner: { flex:1, paddingHorizontal:20, justifyContent:'space-between' },
+  pageTitle: { fontSize:28, fontWeight:'bold', color:C.dark, marginTop:20, marginBottom:10 },
+  pageTitle2: { fontSize:22, fontWeight:'bold', color:C.dark },
+  headerRow: { flexDirection:'row', alignItems:'center', paddingVertical:14, gap:16 },
+  backBtn: { width:44, height:44, justifyContent:'center', alignItems:'center' },
+  searchBar: { flexDirection:'row', alignItems:'center', backgroundColor:C.white, borderRadius:24, borderWidth:1, borderColor:C.border, height:48, paddingHorizontal:16, marginVertical:12 },
+  searchInput: { flex:1, fontSize:16, color:C.dark },
+  catCard: { backgroundColor:C.white, borderWidth:1, borderColor:C.border, borderRadius:8, width:'47%', marginBottom:16, overflow:'hidden' },
+  sectionTitle: { fontSize:18, fontWeight:'bold', color:C.dark },
+  changeBtn: { color:C.purple, fontSize:14, fontWeight:'bold', letterSpacing:1 },
+  btnGreen: { width:'100%', height:56, backgroundColor:C.green, borderRadius:8, justifyContent:'center', alignItems:'center', flexDirection:'row' },
+  btnGreenText: { color:C.white, fontSize:15, fontWeight:'600', letterSpacing:1 },
+  btnGhost: { width:'100%', height:48, justifyContent:'center', alignItems:'center', marginTop:8 },
+  iconBtn: { width:44, height:44, borderWidth:1, borderColor:C.border, borderRadius:8, backgroundColor:C.white, justifyContent:'center', alignItems:'center' },
+  iconBtnLiked: { backgroundColor:'#FFE5EC', borderColor:C.red },
+  iconBtnGreen: { width:44, height:44, borderRadius:8, backgroundColor:C.green, justifyContent:'center', alignItems:'center' },
+  iconBtnLg: { width:56, height:56, borderWidth:1, borderColor:C.border, borderRadius:8, backgroundColor:C.white, justifyContent:'center', alignItems:'center' },
+  tabBar: { height:60, backgroundColor:C.white, borderTopWidth:1, borderTopColor:C.border, flexDirection:'row', justifyContent:'space-around', alignItems:'center', marginHorizontal:-20 },
+  tabBtn: { width:60, height:'100%', justifyContent:'center', alignItems:'center' },
+  badge: { position:'absolute', top:2, right:2, backgroundColor:C.green, minWidth:18, height:18, borderRadius:9, justifyContent:'center', alignItems:'center', borderWidth:2, borderColor:C.white, paddingHorizontal:2 },
+  badgeText: { color:C.white, fontSize:9, fontWeight:'bold' },
+  pill: { paddingHorizontal:16, paddingVertical:8, backgroundColor:C.white, borderRadius:16, borderWidth:1, borderColor:C.border },
+  pillText: { color:C.muted, fontSize:13, fontWeight:'500' },
+  pillActive: { paddingHorizontal:16, paddingVertical:8, backgroundColor:C.purpleLight, borderRadius:16, flexDirection:'row', alignItems:'center' },
+  pillActiveText: { color:C.purple, fontSize:13, fontWeight:'600' },
+  cameraScan: { height:56, borderWidth:1, borderStyle:'dashed', borderColor:C.border, backgroundColor:C.white, borderRadius:8, justifyContent:'center', alignItems:'center', marginBottom:16 },
+  input: { height:48, borderRadius:8, borderWidth:1, borderColor:C.border, backgroundColor:C.white, paddingHorizontal:16, fontSize:15, color:C.dark },
+  inputLabel: { fontSize:14, fontWeight:'500', color:C.muted },
+  logoutBtn: { width:'100%', height:52, borderWidth:2, borderColor:C.red, borderRadius:8, justifyContent:'center', alignItems:'center', marginBottom:40 },
+});
