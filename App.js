@@ -96,7 +96,7 @@ const PRODUCT_CATALOG = [
 ];
 
 /* ==========================================================================
-   Tactile Spring Scale Button Component (Haptic Animation optimized for 120Hz)
+   Tactile Spring Scale Button Component (Haptic Animation - Optimized for fluid feedback)
    ========================================================================== */
 const AnimatedTouchableOpacity = Animated.createAnimatedComponent(TouchableOpacity);
 
@@ -105,9 +105,9 @@ const ScaleButton = ({ children, onPress, style, activeOpacity = 0.9 }) => {
 
   const onPressIn = () => {
     Animated.timing(scaleValue, {
-      toValue: 0.94,
-      duration: 60, // Snappy response
-      easing: Easing.out(Easing.quad),
+      toValue: 0.95,
+      duration: 110,
+      easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start();
   };
@@ -115,9 +115,9 @@ const ScaleButton = ({ children, onPress, style, activeOpacity = 0.9 }) => {
   const onPressOut = () => {
     Animated.spring(scaleValue, {
       toValue: 1,
-      velocity: 3, // Smooth kickback
-      tension: 130, // Higher frequency spring
-      friction: 6,  // Smooth damping
+      velocity: 1.5,
+      tension: 60,
+      friction: 8,
       useNativeDriver: true,
     }).start();
   };
@@ -139,9 +139,25 @@ export default function App() {
   // Navigation State
   const [currentScreen, setCurrentScreen] = useState('Splash'); // Splash, Categories, ProductsList, ItemDetail, Checkout, Payment, Profile
   
-  // Transition Animation States (Optimized for 120Hz/ProMotion screens)
+  // Transition Animation States (Optimized to swap instantly and run fluid entry transitions)
   const fadeAnim = useRef(new Animated.Value(1)).current;
   const slideAnim = useRef(new Animated.Value(0)).current;
+
+  // Welcome Overlay & Confetti Animation States
+  const [showWelcome, setShowWelcome] = useState(false);
+  const welcomeFade = useRef(new Animated.Value(0)).current;
+  const welcomeScale = useRef(new Animated.Value(0.8)).current;
+
+  // Custom Confetti System Particles (45 particles with animated XY values)
+  const confettiParticles = useRef([...Array(45)].map(() => ({
+    x: new Animated.Value(SCREEN_WIDTH / 2),
+    y: new Animated.Value(SCREEN_HEIGHT),
+    rot: new Animated.Value(0),
+    color: ['#FFC107', '#FF5722', '#E91E63', '#9C27B0', '#3F51B5', '#00BCD4', '#4CAF50', '#8BC34A'][Math.floor(Math.random() * 8)],
+    size: Math.random() * 8 + 6,
+    shape: ['circle', 'square'][Math.floor(Math.random() * 2)],
+    tilt: Math.random() * 360,
+  }))).current;
 
   // Active dynamic pointers
   const [selectedCategoryId, setSelectedCategoryId] = useState('vegetables'); // vegetables, fruits, bread, sweets
@@ -158,7 +174,7 @@ export default function App() {
     chocolate: false,
   });
 
-  // Cart Badge Animation State (Optimized high frequency spring)
+  // Cart Badge Animation State
   const badgeScale = useRef(new Animated.Value(1)).current;
 
   // Delivery & Settings State
@@ -178,44 +194,121 @@ export default function App() {
   const [searchCategory, setSearchCategory] = useState('');
   const [searchProduct, setSearchProduct] = useState('');
 
-  // Handle Dynamic Screen Navigation with High-Frequency Smooth Transition
+  // Handle Dynamic Screen Navigation (Instant swap to remove delay, with fluid entry animations)
   const navigateTo = (targetScreen) => {
-    // Stage 1: Ultra-fast fade out
+    // Stage 1: Swap screen content instantly (0ms delay)
+    setCurrentScreen(targetScreen);
+    
+    // Stage 2: Reset animation inputs immediately
+    fadeAnim.setValue(0);
+    slideAnim.setValue(12); // Start slightly lower
+    
+    // Stage 3: Smooth, luxurious fluid entry transitions
     Animated.parallel([
       Animated.timing(fadeAnim, {
-        toValue: 0,
-        duration: 90, // Fast cut
-        easing: Easing.out(Easing.quad),
+        toValue: 1,
+        duration: 300,
+        easing: Easing.out(Easing.cubic),
         useNativeDriver: true,
       }),
-      Animated.timing(slideAnim, {
-        toValue: 12,
-        duration: 90,
-        easing: Easing.out(Easing.quad),
+      Animated.spring(slideAnim, {
+        toValue: 0,
+        tension: 45,
+        friction: 9,
         useNativeDriver: true,
       })
-    ]).start(() => {
-      // Stage 2: Swap Content
-      setCurrentScreen(targetScreen);
-      // Pre-position slide below view
-      slideAnim.setValue(-12);
-      
-      // Stage 3: Physics-based Spring-in (Bypasses timers, runs at maximum screen refresh rate e.g. 120Hz)
-      Animated.parallel([
-        Animated.spring(fadeAnim, {
-          toValue: 1,
-          tension: 110,
-          friction: 8,
-          useNativeDriver: true,
-        }),
-        Animated.spring(slideAnim, {
-          toValue: 0,
-          tension: 110,
-          friction: 8,
-          useNativeDriver: true,
-        })
+    ]).start();
+  };
+
+  // Trigger Confetti Blast & Welcome Card Overlay
+  const triggerConfettiAndWelcome = () => {
+    setShowWelcome(true);
+
+    // Fade in the welcome card gently
+    Animated.parallel([
+      Animated.timing(welcomeFade, {
+        toValue: 1,
+        duration: 350,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.spring(welcomeScale, {
+        toValue: 1,
+        tension: 50,
+        friction: 8,
+        useNativeDriver: true,
+      })
+    ]).start();
+
+    // Fire Confetti Particles
+    confettiParticles.forEach((p) => {
+      // Reset values to bottom center
+      p.x.setValue(SCREEN_WIDTH / 2);
+      p.y.setValue(SCREEN_HEIGHT - 60);
+      p.rot.setValue(0);
+
+      // Random target paths
+      const targetY = Math.random() * (SCREEN_HEIGHT * 0.5) + (SCREEN_HEIGHT * 0.15); // upper half
+      const targetX = Math.random() * SCREEN_WIDTH;
+      const targetRot = Math.random() * 720 - 360;
+
+      // Sequential animation: Shoot up, then fall down
+      Animated.sequence([
+        // Phase A: Explosion upward
+        Animated.parallel([
+          Animated.timing(p.x, {
+            toValue: targetX,
+            duration: 600 + Math.random() * 200,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: true,
+          }),
+          Animated.timing(p.y, {
+            toValue: targetY,
+            duration: 600 + Math.random() * 200,
+            easing: Easing.out(Easing.quad),
+            useNativeDriver: true,
+          }),
+          Animated.timing(p.rot, {
+            toValue: targetRot,
+            duration: 600 + Math.random() * 200,
+            useNativeDriver: true,
+          })
+        ]),
+        // Phase B: Cascade down
+        Animated.parallel([
+          Animated.timing(p.x, {
+            toValue: targetX + (Math.random() * 120 - 60),
+            duration: 1400 + Math.random() * 400,
+            easing: Easing.linear,
+            useNativeDriver: true,
+          }),
+          Animated.timing(p.y, {
+            toValue: SCREEN_HEIGHT + 30,
+            duration: 1400 + Math.random() * 400,
+            easing: Easing.in(Easing.quad),
+            useNativeDriver: true,
+          }),
+          Animated.timing(p.rot, {
+            toValue: targetRot + (Math.random() * 360),
+            duration: 1400 + Math.random() * 400,
+            useNativeDriver: true,
+          })
+        ])
       ]).start();
     });
+
+    // After 2.6 seconds, fade out and navigate to Categories
+    setTimeout(() => {
+      Animated.timing(welcomeFade, {
+        toValue: 0,
+        duration: 350,
+        easing: Easing.inOut(Easing.quad),
+        useNativeDriver: true,
+      }).start(() => {
+        setShowWelcome(false);
+        navigateTo('Categories');
+      });
+    }, 2600);
   };
 
   // Handle Like Toggle
@@ -226,22 +319,22 @@ export default function App() {
     }));
   };
 
-  // Add Item to Cart with Snappy Spring Badge Animation
+  // Add Item to Cart with Smooth Soft Spring Badge Animation
   const handleAddToCart = (productName) => {
     setCartCount((prev) => prev + 1);
     
-    // Trigger bounce on the badge
+    // Trigger soft bounce on the badge
     badgeScale.setValue(1);
     Animated.sequence([
       Animated.timing(badgeScale, {
-        toValue: 1.45,
-        duration: 80,
+        toValue: 1.35,
+        duration: 140,
         useNativeDriver: true,
       }),
       Animated.spring(badgeScale, {
         toValue: 1,
-        tension: 140,
-        friction: 4,
+        tension: 60,
+        friction: 8,
         useNativeDriver: true,
       })
     ]).start();
@@ -362,7 +455,7 @@ export default function App() {
 
           <ScaleButton 
             style={styles.btnPrimary} 
-            onPress={() => navigateTo('Categories')}
+            onPress={triggerConfettiAndWelcome}
           >
             <Text style={styles.btnPrimaryText}>ORDER NOW</Text>
           </ScaleButton>
@@ -1061,10 +1154,49 @@ export default function App() {
   return (
     <View style={styles.appContainer}>
       <StatusBar barStyle={currentScreen === 'Splash' ? 'light-content' : 'dark-content'} />
+      
       {/* Animated layout wrapper for screen transitions */}
       <Animated.View style={{ flex: 1, opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}>
         {renderScreen()}
       </Animated.View>
+
+      {/* Welcome & Confetti Overlay */}
+      {showWelcome && (
+        <Animated.View style={[styles.welcomeOverlay, { opacity: welcomeFade }]}>
+          {/* Confetti particles */}
+          {confettiParticles.map((p, idx) => (
+            <Animated.View
+              key={idx}
+              style={[
+                styles.confettiParticle,
+                {
+                  left: p.x,
+                  top: p.y,
+                  width: p.size,
+                  height: p.size,
+                  borderRadius: p.shape === 'circle' ? p.size / 2 : 2,
+                  backgroundColor: p.color,
+                  transform: [
+                    { rotate: p.rot.interpolate({ inputRange: [-360, 360], outputRange: ['-360deg', '360deg'] }) },
+                    { rotateX: `${p.tilt}deg` }
+                  ]
+                }
+              ]}
+            />
+          ))}
+
+          {/* Welcome Card */}
+          <Animated.View style={[styles.welcomeCard, { transform: [{ scale: welcomeScale }] }]}>
+            <View style={styles.welcomeCardIconCircle}>
+              <Ionicons name="sparkles" size={32} color="#7203FF" />
+            </View>
+            <Text style={styles.welcomeCardTitle}>Bienvenue ! 🌟</Text>
+            <Text style={styles.welcomeCardText}>
+              Bienvenue chez Grocery Express. Vos produits frais livrés en un instant !
+            </Text>
+          </Animated.View>
+        </Animated.View>
+      )}
     </View>
   );
 }
@@ -1868,5 +2000,57 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     textAlignVertical: 'center',
     lineHeight: 48,
+  },
+
+  /* ==========================================================================
+     NEW WELCOME OVERLAY & CONFETTI STYLES
+     ========================================================================== */
+  welcomeOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(45, 12, 87, 0.45)', // Translucent purple tint
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 9999,
+  },
+  confettiParticle: {
+    position: 'absolute',
+  },
+  welcomeCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 24,
+    padding: 30,
+    width: '85%',
+    alignItems: 'center',
+    shadowColor: '#2D0C57',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.25,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  welcomeCardIconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: '#E5E0F2',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  welcomeCardTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#2D0C57',
+    marginBottom: 10,
+    textAlign: 'center',
+  },
+  welcomeCardText: {
+    fontSize: 15,
+    color: '#9586A8',
+    lineHeight: 22,
+    textAlign: 'center',
   },
 });
